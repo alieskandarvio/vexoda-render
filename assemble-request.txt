@@ -1,2 +1,2 @@
-# <dir> <scale> <duration> <name> — «Why does gold move?»
-plan-en 2 38.2 VEXODA-Profit-Plan-EN
+# <dir> <scale> <duration> <name> — «حرّك إبهامك على الإيقاع»
+thumb 2 15.3 VEXODA-Thumb-Markets-AR

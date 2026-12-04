@@ -1,2 +1,2 @@
-# <dir> <scale> <duration> <name> — «حرّك إبهامك على الإيقاع»
-thumb-en 2 15.3 VEXODA-Thumb-Markets-EN
+# <dir> <scale> <duration> <name> — «قناة آية مجّانًا لآخر السنة»
+aya 2 49.77 VEXODA-Aya-Channel-AR

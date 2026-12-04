@@ -1,2 +1,2 @@
 # <dir> <scale> <duration> <name> — «قناة آية مجّانًا لآخر السنة»
-aya 2 49.77 VEXODA-Aya-Channel-AR
+aya-en 2 44.67 VEXODA-Aya-Channel-EN

@@ -28,8 +28,8 @@ const RISK = AR ? 'التداول ينطوي على مخاطر عالية، وق
 const PAST = AR ? 'النتائج السابقة لا تضمن النتائج المستقبلية.' : 'Past results do not guarantee future results.';
 // the words each event keys to (Arabic: the word contains it; English: the bare word is it)
 const K = AR
-  ? { end: 'ينتهي', plan: 'خط', mentor: 'ومرشد', step: 'بخطو', easy: 'أسهل', aya: 'آية', pass: 'تجاوز', pips: 'نقطة', free: 'مج', dec: 'ديسمبر', d31: 'الحادي', msg: 'راسل', app: 'VEXODA', start: 'وابدأ', heavy: 'ثقيل', alone: 'وحد', net: 'صافي', nov: 'نوفمبر' }
-  : { end: 'over', plan: 'plan', mentor: 'mentor', step: 'step', easy: 'easier', aya: 'aya', pass: 'more', pips: 'pips', free: 'free', dec: 'december', d31: 'december', msg: 'message', app: 'vexoda', start: 'start', heavy: 'heavy', alone: 'alone', net: 'netted', nov: 'november' };
+  ? { end: 'ينتهي', plan: 'خط', mentor: 'ومرشد', step: 'بخطو', easy: 'أسهل', aya: 'آية', pass: 'تجاوز', pips: 'نقطة', free: 'مج', dec: 'ديسمبر', d31: 'الحادي', msg: 'راسل', app: 'VEXODA', start: 'وابدأ', heavy: 'ثقيل', alone: 'وحد', net: 'صافي', nov: 'نوفمبر', num: 'ألف' }
+  : { end: 'over', plan: 'plan', mentor: 'mentor', step: 'step', easy: 'easier', aya: 'aya', pass: 'more', pips: 'pips', free: 'free', dec: 'december', d31: 'december', msg: 'message', app: 'vexoda', start: 'start', heavy: 'heavy', alone: 'alone', net: 'netted', nov: 'november', num: 'two' };
 const T = AR
   ? { month: 'ديسمبر', wd: ['ح', 'ن', 'ث', 'ر', 'خ', 'ج', 'س'], gone: 'انقضى من العام', left: (n: number) => `بقي ${n} يومًا`, alone: 'وحدك', withPlan: 'مع خطّة ومرشدة',
       name: 'آية', role: 'مرشدة في أكاديمية VEXODA', head: 'توصيات آية على الذهب · نوفمبر 2026', unit: 'نقطة صافية', sig: (n: number) => `${n} توصية`, won: (n: number) => `${n} رابحة`,
@@ -332,7 +332,8 @@ export default class Aya extends Scene {
   // ---------------------------------------------------------------- SH3 · November: the month as her results card published it
   sh3(c: CanvasRenderingContext2D, t: number, t0: number, t1: number) {
     const o = this.out(t, t1), l = this.L[5]!, M = this.d.month;
-    const cs = this.W(5, K.net).start - 0.1, ce = this.W(5, K.pips).end + 0.05, nov = this.W(5, K.nov).start;
+    // the counter runs from «صافيَ» and lands as she says the number («ألفين وستّمئة»), so it holds (with the three numbers) before the cut
+    const cs = this.W(5, K.net).start - 0.1, ce = this.W(5, K.num).start + 0.7, nov = this.W(5, K.nov).start;
     const ck = ease.inOutCubic(prog(t, cs, ce)), k = ease.outCubic(prog(t, t0, t0 + 0.5));
     c.save(); c.globalAlpha = 1 - o;
     txt(c, T.head, W / 2, 640, DF(700), AR ? 38 : 32, TXT2, { alpha: k, maxW: W - 160 });

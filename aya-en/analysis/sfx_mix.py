@@ -160,7 +160,7 @@ BIG, SMALL, SWOOSH, SOFT, UI, TINY = -3, -8, -8, -11, -11, -16
 def nk(w): return re.sub(r'[\u064B-\u0652\u0640]', '', w)
 EN_KEY = {"2026": "2026", "ينتهي": "over", "وحد": "alone", "ثقيل": "heavy", "خط": "plan", "ومرشد": "mentor", "خطو": "step", "أسهل": "easier",
           "آية": "aya", "نوفمبر": "november", "صافي": "netted", "نقطة": "pips", "مج": "free", "الحادي": "december", "راسل": "message",
-          "VEXODA": "vexoda", "وابدأ": "start"}
+          "VEXODA": "vexoda", "وابدأ": "start", "ألف": "two"}
 EN = bool(re.search(r"[A-Za-z]{3}", LY[0]["text"]))
 def Wd(i, q):
     if EN:
@@ -197,7 +197,7 @@ aw = Wd(4, "آية")["start"]; cue(aw - 0.05, "spark_zip", TINY, length=0.5); cu
 # SH3 · the daily bars draw in, the counter runs up to +2,636 and lands, the three numbers pop
 cue(cutI(5) - 0.03, "whoosh_fast", SWOOSH, take=2)
 nv = Wd(5, "نوفمبر")["start"]; cue(nv - 0.1, "scan_sweep", TINY - 2, length=1.8)
-ce = Wd(5, "نقطة")["end"] + 0.05
+ce = Wd(5, "ألف")["start"] + 0.7                      # the counter lands as she says the number (as the plate)
 cue(ce, "riser", SOFT - 3)
 cue(ce, "impact_small", SMALL, take=2); cue(ce + 0.05, "ui_positive", UI)
 cue(ce + 0.12, "ui_dry_pop", TINY)
@@ -205,9 +205,8 @@ cue(ce + 0.12, "ui_dry_pop", TINY)
 t0, t1 = cutI(6), cutI(7); dur = (t1 - t0) / 5
 for i in range(5):
     s = t0 + i * dur
-    cue(s + 0.04, "whoosh_fast", SWOOSH - 3, take=1 + (i % 2), rate=1.05 + 0.03 * i)
-    cue(s + 0.12, "ui_dry_pop", UI - 1, rate=1.0 + 0.04 * i)
-    cue(s + 0.5, "ui_blip", TINY, take=1 + (i % 2))
+    cue(s + 0.04, "whoosh_soft", SOFT - 4, rate=1.1 + 0.03 * i)          # soft flicks: five cards under one short line
+    cue(s + 0.12, "ui_dry_pop", TINY - 1, rate=1.0 + 0.04 * i)
 # SH5 · the padlock opens, «مجّانًا» slams, «حتى 31 ديسمبر» pops
 cue(cutI(7) - 0.03, "whoosh_soft", SOFT, rate=0.9)
 fw = Wd(7, "مج")["start"]
@@ -232,7 +231,7 @@ cue(vx + 0.75, "ui_positive", TINY)
 MUSIC = ROOT / "audio" / "music-173.mp3"
 S0 = AUD["music_src0"]
 SECTIONS = [
-    (0.0, DUR, S0, lambda t: None if t < DUR - 2.6 else 16000 * (220 / 16000) ** ((t - (DUR - 2.6)) / 2.6), 0.0),
+    (0.0, DUR, S0, lambda t: None if t < DUR - 3.2 else 16000 * (300 / 16000) ** ((t - (DUR - 3.2)) / 3.2), 0.0),
 ]
 
 
@@ -275,9 +274,9 @@ def music_bus(n):
         if fc is not None:
             seg = lowpass_auto(seg, d0, fc)
         seg *= 10 ** (gdb / 20)
-        fi, fo = int(0.5 * SR), int(1.4 * SR)                      # a soft start (mid-breakdown) and a fade at the end
+        fi, fo = int(0.5 * SR), int(3.0 * SR)                      # a soft start (mid-breakdown) and a long outro fade under the end card
         seg[:, :fi] *= np.linspace(0, 1, fi)[None, :] ** 2
-        seg[:, -fo:] *= np.linspace(1, 0, fo)[None, :] ** 1.5
+        seg[:, -fo:] *= (0.5 - 0.5 * np.cos(np.pi * np.linspace(1, 0, fo)))[None, :]
         seg[:, :xf] *= np.linspace(0, 1, xf)[None, :]
         seg[:, -xf:] *= np.linspace(1, 0, xf)[None, :]
         bus[:, i0:i1] += seg

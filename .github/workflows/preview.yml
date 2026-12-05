@@ -71,6 +71,8 @@ jobs:
         run: |
           bash ci/ffmpeg.sh
           cat assets/$D.tgz.enc.part-* | openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -pass env:ASSETS_KEY | tar -C $D -xzf -
+          # footage projects: the 4K clips' frames for this segment (app/public/foot/<id>/, from the bundled sources)
+          if [ -f $D/footage/fetch.py ]; then python3 $D/footage/fetch.py $D $A $Z; fi
           cd $D/app && (bun install --frozen-lockfile >/dev/null 2>&1 || bun install >/dev/null)
           O="$GITHUB_WORKSPACE/$D-$A-$Z-s$S.mp4"; V="$GITHUB_WORKSPACE/v.mp4"
           bun scripts/render.ts video --from $A --to $Z --fps 60 --scale $S --samples $N --shutter 0.5 --crf 12 --noaudio \

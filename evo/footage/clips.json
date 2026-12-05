@@ -1,0 +1,47 @@
+{
+ "_note": "Pexels clips (Pexels licence: free to use, no attribution required). final = the 4K/HD file, dev = the 360p preview. t0/dur = the source window extracted (s). use = film seconds where the clip is on screen (fetch.py extracts only clips a render range needs).",
+ "grain": {
+  "pexels": 5538176,
+  "final": "5538176/5538176-uhd_2160_4096_25fps.mp4",
+  "dev": "5538176/5538176-sd_506_960_25fps.mp4",
+  "t0": 0.0,
+  "dur": 6.0,
+  "use": [
+   0,
+   4.6
+  ]
+ },
+ "sheep": {
+  "pexels": 37685998,
+  "final": "37685998/15978556_2160_3840_30fps.mp4",
+  "dev": "37685998/15978551_360_640_30fps.mp4",
+  "t0": 0.0,
+  "dur": 2.8,
+  "use": [
+   1.5,
+   4.2
+  ]
+ },
+ "camel": {
+  "pexels": 34535416,
+  "final": "34535416/14632492_2160_3840_60fps.mp4",
+  "dev": "34535416/14632486_360_640_60fps.mp4",
+  "t0": 0.0,
+  "dur": 6.0,
+  "use": [
+   8.0,
+   10.8
+  ]
+ },
+ "rice": {
+  "pexels": 6365840,
+  "final": "6365840/6365840-hd_1080_1920_30fps.mp4",
+  "dev": "6365840/6365840-sd_360_640_30fps.mp4",
+  "t0": 4.0,
+  "dur": 8.0,
+  "use": [
+   13.0,
+   17.2
+  ]
+ }
+}

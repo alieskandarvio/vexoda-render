@@ -13,12 +13,20 @@
 //   e5  25–29  the VOC fleet returns (Vroom 1599) · the Amsterdam exchange (Berckheyde) · the 1606 VOC share, its ink appearing
 //   e6  29–32  the Dojima rice exchange (woodblock) · a stream of rice on black
 //   e6b 32–36  THE DROP: the grains fly into a candlestick chart — «ومن اليابان… وُلدت الشموع»
-//   e7…       (next pass) the ticker, the floor, 1971, the internet, today (the eye → the app), Adam's hand → the touch, the logo
+//   e7  36–40  the stock ticker (c. 1870, Smithsonian) under its glass dome; its paper tape unspools across the frame
+//   e8  40–44  the Chicago wheat pit (c. 1900–20, Library of Congress): a band of shouting, signalling traders
+//   e9  44–48  1971: an electronic quote board (Pexels) — the numbers are lit now
+//   e10 48–52  the 90s: a beige PC's CRT (Pexels) with a quote screen of the era tracked onto its glass
+//   e11 52–60  today: an eye (Pexels) — the zoom goes through the pupil and comes out of a phone (Pexels) showing the REAL
+//              VEXODA chart screen (the app's own capture) tracked onto its lit white screen
+//   e12 60–64  «thousands of years…»: the whole story rewinds in eight flash frames
+//   e13 64–68  «…in one touch»: Adam's hand (Michelangelo) → a real finger touching the phone on beat 68 → white
+//   end 68–80  the VEXODA lockup builds; «من المقايضة… إلى شاشتك.»
 // Beat k = k · 0.4688 s (film). All motion is a pure function of t.
 import * as THREE from 'three';
 import { Scene, type Frame, type PostOverrides } from '../engine/scene';
 import { Layer2D, W, H, clearRT } from '../engine/gl';
-import { clip as getClip, Shot, FootPass, type View, type Grade, type Window, type Clip } from '../engine/footage';
+import { clip as getClip, Shot, FootPass, type View, type Grade, type Window, type Clip, type ScreenFill } from '../engine/footage';
 import { font } from '../engine/type';
 import { clamp, ease, lerp, prog, pulse, MOTION } from '../engine/util';
 import { loadLogo, drawLockup, type Logo } from './_vx';
@@ -29,9 +37,14 @@ const TXT = '#F3F1EC', TXT2 = '#C9C4B8', LIME = '#92C720', RED = '#E5484D', INK 
 const P = 0.4688;
 const B = (k: number) => k * P;
 /** The first trial cut ends here (beat 37, after the candles form): a fade to black. 0 = the full film. */
-const TRIAL_END = B(37);
+const TRIAL_END = 0;
+const D_END = 39.504;
 const DF = (wt: number) => (AR ? `CairoV@${wt}` : `Artegra-${Math.round(clamp(wt, 300, 900) / 100) * 100}`);
 const NUM = (wt: number) => `Artegra-${Math.round(clamp(wt, 300, 900) / 100) * 100}`;
+/** Eras whose picture fills the lower half (the phone): their caption sits at the top. */
+const TOP = new Set(['e11', 'e13']);
+const STILLS = ['tablet', 'lydian', 'dinar0', 'dinar1', 'catalan', 'changers', 'vroom', 'beurs', 'voc_share', 'dojima', 'ticker', 'wheatpit', 'adam'];
+const MOVING = ['grain', 'sheep', 'camel', 'rice', 'board', 'oldpc', 'eye', 'phone', 'finger'];
 const h01 = (n: number) => { const s = Math.sin(n * 127.1 + 311.7) * 43758.5453; return s - Math.floor(s); };
 
 type Era = { id: string; b0: number; b1: number; t0: number; t1: number; year: string; title: string; sub: string };
@@ -99,12 +112,16 @@ export default class Evo extends Scene {
   C: Record<string, Clip> = {};
   S: Record<string, Shot> = {};
   grains: { cx: number; cy: number; slot: [number, number]; col: string; d: number; sx: number; sy: number }[] = [];
+  app!: THREE.CanvasTexture;
+  crt!: THREE.CanvasTexture;
+  crtC!: HTMLCanvasElement;
 
   override async init() {
     this.logo = await loadLogo();
     const d = await (await fetch('data/evo.json')).json();
     this.eras = d.eras;
-    const ids = ['grain', 'sheep', 'tablet', 'lydian', 'dinar0', 'dinar1', 'catalan', 'camel', 'changers', 'vroom', 'beurs', 'voc_share', 'dojima', 'rice'];
+    const ids = ['grain', 'sheep', 'tablet', 'lydian', 'dinar0', 'dinar1', 'catalan', 'camel', 'changers', 'vroom', 'beurs', 'voc_share', 'dojima', 'rice',
+      'ticker', 'wheatpit', 'board', 'oldpc', 'eye', 'phone', 'finger', 'adam'];
     for (const id of ids) this.C[id] = await getClip(id);
     // shots: clip, film time of source in-point, source in-point, speed
     const E = (id: string) => this.eras.find((e) => e.id === id)!;
@@ -112,7 +129,21 @@ export default class Evo extends Scene {
     this.S.sheep = new Shot(this.C.sheep!, E('e0b').t0, 0.6, 0.8);
     this.S.camel = new Shot(this.C.camel!, B(20), 0.8, 0.85);
     this.S.rice = new Shot(this.C.rice!, B(30.5), 4.6, 0.75);
-    for (const id of ['tablet', 'lydian', 'dinar0', 'dinar1', 'catalan', 'changers', 'vroom', 'beurs', 'voc_share', 'dojima']) this.S[id] = new Shot(this.C[id]!, 0, 0, 0);
+    this.S.board = new Shot(this.C.board!, B(44), 2.2, 0.8);
+    this.S.oldpc = new Shot(this.C.oldpc!, B(48), 9.2, 1.0);
+    this.S.eye = new Shot(this.C.eye!, B(52), 1.15, 0.9);
+    this.S.phone = new Shot(this.C.phone!, B(55), 2.4, 0.9);
+    this.S.finger = new Shot(this.C.finger!, B(66), 0.0, 1.0);                  // the fingertip meets the glass at src ≈ 0.95 = beat 68
+    this.S.boardStill = new Shot(this.C.board!, 0, 4.0, 0);
+    for (const id of STILLS) this.S[id] = new Shot(this.C[id]!, 0, 0, 0);
+    // the phone's screen: the app's own chart capture (1170 × 2391) under a blank status bar → 1170 × 2532
+    const img = await createImageBitmap(await (await fetch(`img/chart-${LANG}.png`)).blob());
+    const pc = document.createElement('canvas'); pc.width = 1170; pc.height = 2532;
+    const px = pc.getContext('2d')!; px.fillStyle = '#0A0A0A'; px.fillRect(0, 0, 1170, 2532); px.drawImage(img, 0, 2532 - 2391, 1170, 2391);
+    this.app = new THREE.CanvasTexture(pc); this.app.colorSpace = THREE.SRGBColorSpace;
+    // the CRT's screen: a 90s quote screen, redrawn while its line plots
+    this.crtC = document.createElement('canvas'); this.crtC.width = 1600; this.crtC.height = 1200;
+    this.crt = new THREE.CanvasTexture(this.crtC); this.crt.colorSpace = THREE.SRGBColorSpace;
     // the drop: grains from the rice stream to the candle bodies (seeded, so every frame agrees)
     const n = CANDLES.length, step = (CX1 - CX0) / (n - 1);
     CANDLES.forEach(([o, , , cl], j) => {
@@ -128,18 +159,18 @@ export default class Evo extends Scene {
 
   override async prepare(t0: number, t1: number) {
     const need: Promise<void>[] = [];
-    for (const k of ['grain', 'sheep', 'camel', 'rice']) {
+    for (const k of MOVING) {
       const s = this.S[k]!; need.push(s.need(t0, t1));
     }
-    for (const k of ['tablet', 'lydian', 'dinar0', 'dinar1', 'catalan', 'changers', 'vroom', 'beurs', 'voc_share', 'dojima']) need.push(this.S[k]!.need(0, 0));
+    for (const k of [...STILLS, 'boardStill']) need.push(this.S[k]!.need(0, 0));
     await Promise.all(need);
   }
 
   era(t: number) { let e = this.eras[0]!; for (const x of this.eras) if (t >= x.t0) e = x; return e; }
 
   /** One footage/still draw. */
-  shot(out: THREE.WebGLRenderTarget, id: string, t: number, view: View, grade: Grade = {}, o: { win?: Window; opacity?: number; matte?: 'fg' | null } = {}) {
-    this.fp.draw(this.ctx.renderer, out, this.S[id]!, t, { view, grade, win: o.win, opacity: o.opacity, matte: o.matte });
+  shot(out: THREE.WebGLRenderTarget, id: string, t: number, view: View, grade: Grade = {}, o: { win?: Window; opacity?: number; matte?: 'fg' | null; screen?: ScreenFill } = {}) {
+    this.fp.draw(this.ctx.renderer, out, this.S[id]!, t, { view, grade, win: o.win, opacity: o.opacity, matte: o.matte, screen: o.screen });
   }
 
   /** A coin turning about its vertical axis: ang 0 = facing the lens. The rim is a stack of darker copies. */
@@ -157,17 +188,17 @@ export default class Evo extends Scene {
 
   /** The caption block for an era: year (lime), title, sub — and the time ruler under it. */
   caption(c: CanvasRenderingContext2D, e: Era, t: number) {
-    const a = prog(t, e.t0, e.t0 + 0.25), out = 1 - prog(t, e.t1 - 0.12, e.t1);
+    const a = prog(t, e.t0, e.t0 + 0.25), out = e.id === 'end' ? 1 : 1 - prog(t, e.t1 - 0.12, e.t1);
     if (a <= 0 || out <= 0) return;
     const al = ease.outCubic(a) * out;
     if (e.year) {
       const k = ease.outCubic(prog(t, e.t0, e.t0 + 0.3));
       c.save(); c.globalAlpha *= al; c.shadowColor = 'rgba(0,0,0,0.6)'; c.shadowBlur = 30;
-      mixed(c, e.year, W / 2, 1190 + (1 - k) * 22, 104, 900, LIME, 1, 0.92);
+      mixed(c, e.year, W / 2, (TOP.has(e.id) ? 262 : 1190) + (1 - k) * 22, 104, 900, LIME, 1, 0.92);
       c.restore();
     }
-    const ty = e.year ? 1312 : 1270;
-    rise(c, e.title, W / 2, ty, t, e.t0 + (e.year ? 0.08 : 0.02), { size: e.year ? 78 : 86, wt: 800, col: TXT, alpha: out, maxW: W - 150 });
+    const ty = e.id === 'end' ? 1080 : TOP.has(e.id) ? (e.year ? 372 : 300) : e.year ? 1312 : 1270;
+    rise(c, e.title, W / 2, ty, t, e.t0 + (e.id === 'end' ? 0.85 : e.year ? 0.08 : 0.02), { size: e.year ? 78 : 86, wt: 800, col: TXT, alpha: out, maxW: W - 150 });
     if (e.sub) rise(c, e.sub, W / 2, ty + 92, t, e.t0 + 0.2, { size: 46, wt: 600, col: TXT2, step: 0.035, alpha: out, maxW: W - 150 });
   }
 
@@ -177,7 +208,7 @@ export default class Evo extends Scene {
     if (!dated.length) return;
     const x0 = 140, x1 = W - 140, y = 1530, n = dated.length;
     const X = (i: number) => (AR ? lerp(x1, x0, i / (n - 1)) : lerp(x0, x1, i / (n - 1)));
-    const show = prog(t, dated[0]!.t0 - 0.1, dated[0]!.t0 + 0.4) * (1 - prog(t, B(59), B(60)));
+    const show = prog(t, dated[0]!.t0 - 0.1, dated[0]!.t0 + 0.4) * (1 - prog(t, B(54.5), B(55)));
     if (show <= 0) return;
     // playhead: between dot i at its era's start and dot i+1 at the next one's
     let ph = 0;
@@ -325,28 +356,175 @@ export default class Evo extends Scene {
       this.candles(c, t);
       if (t < B(32) + 0.05) { c.fillStyle = LIME; c.globalAlpha = 0.85; c.fillRect(0, 0, W, H); c.globalAlpha = 1; }
       flash = 0.6 * pulse(t, B(32) + 0.05, 0.1); zoom = 1 + 0.03 * pulse(t, B(32), 0.25);
-    } else {
-      // (next pass) the later eras
-      this.candles(c, t, 1);
+    }
+    // ------------------------------------------------------------ e7  1867: the ticker under its dome, its tape unspooling
+    else if (t < B(40)) {
+      const k = prog(t, B(36), B(40));
+      const glow = c.createRadialGradient(W / 2, 640, 0, W / 2, 640, 700);
+      glow.addColorStop(0, 'rgba(150,110,50,0.40)'); glow.addColorStop(1, 'rgba(0,0,0,0)'); c.fillStyle = glow; c.fillRect(0, 0, W, H);
+      const sc = lerp(0.47, 0.51, ease.outSine(k)) * (1 + 0.06 * (1 - ease.outCubic(prog(t, B(36), B(37)))));
+      this.shot(out, 'ticker', t, { s: sc, y: 650, x: W / 2, free: true, rot: lerp(0.015, -0.01, k) }, { exposure: 0.08, contrast: 1.06, warm: 0.06 }, { matte: 'fg' });
+      this.tape(c, t, sc);
+      flash = 0.35 * cut(36, 0.06); zblur = 0.35 * cut(36, 0.1);
+    }
+    // ------------------------------------------------------------ e8  the 20th century: the wheat pit, shouting and signalling
+    else if (t < B(44)) {
+      const k = prog(t, B(40), B(44)), p2 = ease.outCubic(prog(t, B(42), B(42) + 0.25));
+      const sc = lerp(0.53, 0.57, k) * (1 + 0.28 * p2);
+      this.shot(out, 'wheatpit', t, { s: sc, fx: lerp(0.5, 0.42, p2), fy: lerp(0.5, 0.36, p2), y: 700, free: true }, { contrast: 1.18, exposure: 0.06, sat: 0, warm: 0.04 },
+        { win: { x: 0, y: 250, w: W, h: 900, r: 0, feather: 30 } });
+      flash = 0.3 * cut(40, 0.05) + 0.2 * cut(42, 0.05); zblur = 0.3 * cut(42, 0.08);
+    }
+    // ------------------------------------------------------------ e9  1971: the numbers light up
+    else if (t < B(48)) {
+      const k = prog(t, B(44), B(48));
+      this.shot(out, 'board', t, { s: lerp(1.1, 1.22, ease.outSine(k)), fx: 0.6, fy: lerp(0.45, 0.55, k) }, { contrast: 1.1, exposure: 0.05, warm: -0.12, sat: 1.05 });
+      flash = 0.35 * cut(44, 0.05); zblur = 0.45 * cut(44, 0.12); grain = 0.02; scrimK = 1.35;
+    }
+    // ------------------------------------------------------------ e10  the 90s: a quote screen on a CRT
+    else if (t < B(52)) {
+      const k = prog(t, B(48), B(51.3), ease.inOutSine), kz = ease.inCubic(prog(t, B(51.3), B(52)));
+      this.drawCrt(prog(t, B(48.3), B(51.5)));
+      const sc = lerp(1.08, 1.45, k) * (1 + 1.6 * kz);
+      this.shot(out, 'oldpc', t, { s: sc, fx: lerp(0.45, 0.42, k), fy: lerp(0.5, 0.47, k) }, { contrast: 1.06, exposure: 0.1, warm: -0.04 },
+        { screen: { tex: this.crt, mode: 'quad', gain: 1.0 } });
+      flash = 0.3 * cut(48, 0.05); zblur = 0.6 * kz; grain = 0.025;
+    }
+    // ------------------------------------------------------------ e11  today: through the pupil → the app on a phone
+    else if (t < B(60)) {
+      if (t < B(55)) {
+        const k = prog(t, B(52), B(53.5)), kz = ease.inCubic(prog(t, B(53.4), B(55)));
+        this.shot(out, 'eye', t, { s: lerp(1.15, 1.25, k) * (1 + 7 * kz), fx: 0.467, fy: 0.545 }, { contrast: 1.12, exposure: 0.02, warm: 0.02 });
+        zblur = 0.25 * cut(52, 0.1) + 0.7 * kz; flash = 0.25 * cut(52, 0.05);
+        if (kz > 0.85) { c.fillStyle = `rgba(0,0,0,${(kz - 0.85) / 0.15})`; c.fillRect(0, 0, W, H); }
+      } else {
+        const k = ease.outCubic(prog(t, B(55), B(56.6))), kk = prog(t, B(56.6), B(60));
+        // settles a little low so the caption reads above it (the band it uncovers at the top is under the top scrim)
+        this.shot(out, 'phone', t, { s: lerp(2.6, 1.1, k) * lerp(1, 1.05, kk), fx: lerp(0.535, 0.53, k), fy: lerp(0.5, 0.52, k), y: lerp(H / 2, H / 2 + 90, k) }, { contrast: 1.04, exposure: 0.04, warm: -0.06 },
+          { screen: { tex: this.app, mode: 'white', gain: 1.0 } });
+        zblur = 0.6 * (1 - k);
+        if (t < B(55) + 0.12) { c.fillStyle = `rgba(0,0,0,${1 - (t - B(55)) / 0.12})`; c.fillRect(0, 0, W, H); }
+      }
+    }
+    // ------------------------------------------------------------ e12  «thousands of years…»: the story rewinds in eight frames
+    else if (t < B(64)) {
+      const i = Math.min(7, Math.floor((t - B(60)) / (P / 2))), u = (t - B(60) - i * P / 2) / (P / 2);
+      const zs = 1.08 - 0.06 * u;
+      if (i === 0) this.shot(out, 'boardStill', t, { s: 1.15 * zs, fx: 0.6 }, { contrast: 1.1, warm: -0.1 });
+      else if (i === 1) this.shot(out, 'wheatpit', t, { s: zs, fx: 0.45, fy: 0.42 }, { contrast: 1.18, sat: 0, exposure: 0.05 });
+      else if (i === 2) this.shot(out, 'ticker', t, { s: 0.6 * zs, y: 700, free: true }, { exposure: 0.08 }, { matte: 'fg' });
+      else if (i === 3) this.shot(out, 'dojima', t, { s: zs, fx: 0.55 }, { contrast: 1.05, exposure: 0.05 });
+      else if (i === 4) this.shot(out, 'voc_share', t, { s: zs, fy: 0.3 }, { warm: 0.1, contrast: 1.1 });
+      else if (i === 5) this.shot(out, 'changers', t, { s: 1.2 * zs, fy: 0.6 }, { warm: 0.08, contrast: 1.08 });
+      else if (i === 6) this.coin(out, 'dinar0', t, W / 2, 760, 900 * zs, 0, { exp: 0.1, warm: 0.15 });
+      else this.shot(out, 'tablet', t, { s: 0.8 * zs, y: 700, free: true }, { warm: 0.2, contrast: 1.12, exposure: 0.05 });
+      flash = 0.22 * pulse(t, B(60) + i * P / 2, 0.05); zblur = 0.25 * (1 - u) * (i > 0 ? 1 : 0);
+      grain = 0.035;
+    }
+    // ------------------------------------------------------------ e13  «…in one touch»: Adam's hand → a finger on the glass
+    else if (t < B(68)) {
+      if (t < B(66)) {
+        const k = ease.inOutSine(prog(t, B(64), B(66)));
+        this.shot(out, 'adam', t, { s: lerp(1.0, 1.85, k), fx: lerp(0.36, 0.372, k), fy: 0.45 }, { warm: 0.06, contrast: 1.06, exposure: 0.04 });
+        flash = 0.3 * cut(64, 0.05);
+      } else {
+        const k = prog(t, B(66), B(68));
+        this.shot(out, 'finger', t, { s: lerp(1.3, 1.42, ease.outSine(k)), fx: 0.5, fy: 0.5 }, { contrast: 1.04, exposure: 0.04, warm: -0.06 },
+          { screen: { tex: this.app, mode: 'white', gain: 1.0 } });
+        zblur = 0.3 * cut(66, 0.08);
+      }
+    }
+    // ------------------------------------------------------------ end  the lockup; «من المقايضة… إلى شاشتك.»
+    else {
+      scrimK = 0;
+      const glow = c.createRadialGradient(W / 2, 820, 0, W / 2, 820, 760);
+      glow.addColorStop(0, 'rgba(146,199,32,0.16)'); glow.addColorStop(1, 'rgba(0,0,0,0)'); c.fillStyle = glow; c.fillRect(0, 0, W, H);
+      const t0 = B(68) + 0.15, lw = 720;
+      const vk: [number, number] = [ease.outCubic(prog(t, t0, t0 + 0.35)), ease.outCubic(prog(t, t0 + 0.12, t0 + 0.47))];
+      const lk = [0, 1, 2, 3, 4].map((i) => ease.outCubic(prog(t, t0 + 0.3 + i * 0.06, t0 + 0.65 + i * 0.06)));
+      c.save(); c.translate(W / 2 - lw / 2, 820 - (lw * 1006 / 5125) / 2); drawLockup(c, this.logo, lw, { vk, lk, vCol: LIME, lCol: TXT }); c.restore();
+      flash = 1.0 * pulse(t, B(68), 0.22);
+      fade = prog(t, D_END - 1.3, D_END);
     }
 
     // warm light leaks on the archive's cuts (painted light, additive, ~0.4 s)
-    for (const k of [8, 12, 15, 18, 22, 25, 26, 27.5, 29]) {
+    for (const k of [8, 12, 15, 18, 22, 25, 26, 27.5, 29, 36, 40, 64]) {
       const a = pulse(t, B(k), 0.16);
       if (a > 0.02) this.leak(c, a, k);
     }
-    if (scrimK > 0) this.scrim(c, scrimK);
+    if (TOP.has(e.id)) {
+      const g = c.createLinearGradient(0, 0, 0, 560); g.addColorStop(0, 'rgba(0,0,0,0.72)'); g.addColorStop(0.6, 'rgba(0,0,0,0.42)'); g.addColorStop(1, 'rgba(0,0,0,0)');
+      c.fillStyle = g; c.fillRect(0, 0, W, 560);
+    } else if (scrimK > 0) this.scrim(c, scrimK);
     // captions
     if (e.id === 'e0') this.capCenter(c, e, t);
     else this.caption(c, e, t);
     this.ruler(c, t);
-    // the brand, small, top centre
-    c.save(); c.translate(W / 2 - 120, 118); drawLockup(c, this.logo, 240, { alpha: 0.75 * ease.outCubic(prog(t, 0.4, 1.0)), vCol: LIME, lCol: TXT }); c.restore();
+    // the brand, small, top centre (until the end card's own)
+    const la = 0.75 * ease.outCubic(prog(t, 0.4, 1.0)) * (1 - prog(t, B(67.5), B(68)));
+    if (la > 0) { c.save(); c.translate(W / 2 - 120, 118); drawLockup(c, this.logo, 240, { alpha: la, vCol: LIME, lCol: TXT }); c.restore(); }
 
     comp.draw(renderer, U.upload(), out);
-    const archival = t < B(32) ? 1 : 0.4;
+    const archival = t < B(32) ? 1 : t < B(36) ? 0.4 : t < B(44) ? 0.8 : t >= B(64) && t < B(66) ? 0.8 : 0.3;
     if (TRIAL_END > 0) fade = Math.max(fade, prog(t, TRIAL_END - 0.45, TRIAL_END));
     return { flat: 0, bloom: 0.28, bloomThreshold: 0.9, halation: 0.12 * archival, ca: 0.25 + 1.2 * zblur, grain: grain * (0.6 + 0.6 * archival), vignette: vig, zoom, zblur, flash, fade };
+  }
+
+  /** The ticker's paper tape: out of the type wheel, down-right across the frame, prices printed on it scrolling outward. */
+  tape(c: CanvasRenderingContext2D, t: number, sc: number) {
+    const ex = W / 2 + (0.63 - 0.5) * 1552 * sc, ey = 650 + (0.42 - 0.5) * 1920 * sc;
+    const L = ease.outCubic(prog(t, B(36) + 0.05, B(37.6))) * 1150;
+    if (L <= 2) return;
+    const PR = ['72.50', '41.38', '103.25', '18.88', '64.25', '95.13', '27.75', '58.63', '112.50', '36.13'];
+    c.save(); c.translate(ex, ey); c.rotate(0.42);
+    c.shadowColor = 'rgba(0,0,0,0.5)'; c.shadowBlur = 18; c.shadowOffsetY = 8;
+    const g = c.createLinearGradient(0, -24, 0, 24); g.addColorStop(0, '#E9E0C6'); g.addColorStop(0.5, '#F4EDD8'); g.addColorStop(1, '#DCD1B2');
+    c.fillStyle = g; c.fillRect(0, -24, L, 48);
+    c.shadowColor = 'transparent';
+    c.beginPath(); c.rect(0, -24, L, 48); c.clip();
+    const v = 300, sp = 230, off = ((t - B(36)) * v) % sp;
+    c.font = font(NUM(600), 25); c.textBaseline = 'middle'; c.textAlign = 'left'; c.direction = 'ltr';
+    for (let i = -1; i < 7; i++) {
+      const x = 30 + i * sp + off, j = (i - Math.floor((t - B(36)) * v / sp) + 100) % PR.length, up = h01(j * 5.3) > 0.35;
+      c.fillStyle = '#2A2620'; c.fillText(PR[j]!, x + 26, 1);
+      c.fillStyle = up ? '#4E7A0E' : '#A8322F'; c.beginPath();
+      if (up) { c.moveTo(x, 8); c.lineTo(x + 16, 8); c.lineTo(x + 8, -8); } else { c.moveTo(x, -8); c.lineTo(x + 16, -8); c.lineTo(x + 8, 8); }
+      c.fill();
+    }
+    c.restore();
+  }
+
+  /** The CRT's 90s quote screen: a navy page, a phosphor-green line plotting in (k 0..1), quotes, scanlines. */
+  drawCrt(k: number) {
+    const x = this.crtC.getContext('2d')!, w = 800, h = 600;
+    x.setTransform(2, 0, 0, 2, 0, 0);
+    x.fillStyle = '#071631'; x.fillRect(0, 0, w, h);
+    x.fillStyle = '#0E2A5A'; x.fillRect(0, 0, w, 64);
+    x.font = font(NUM(700), 30); x.fillStyle = '#E8F0FF'; x.textBaseline = 'middle'; x.textAlign = 'left'; x.direction = 'ltr';
+    x.fillText('QUOTES  ·  LIVE', 28, 33);
+    x.fillStyle = '#7CFF9A'; x.beginPath(); x.arc(w - 40, 33, 9, 0, Math.PI * 2); x.fill();
+    // grid
+    x.strokeStyle = 'rgba(120,170,255,0.18)'; x.lineWidth = 1;
+    for (let i = 0; i <= 5; i++) { const y = 110 + i * 64; x.beginPath(); x.moveTo(28, y); x.lineTo(520, y); x.stroke(); }
+    // the line
+    const pts = 48, n = Math.max(2, Math.round(pts * clamp(k)));
+    x.strokeStyle = '#7CFF9A'; x.lineWidth = 4; x.beginPath();
+    for (let i = 0; i < n; i++) {
+      const u = i / (pts - 1), v = 0.25 + 0.5 * u + 0.09 * Math.sin(u * 13.0) + 0.05 * Math.sin(u * 31.0 + 1.3);
+      const px = 28 + u * 492, py = 430 - v * 300;
+      if (i === 0) x.moveTo(px, py); else x.lineTo(px, py);
+    }
+    x.stroke();
+    // quotes column
+    x.font = font(NUM(600), 26);
+    const Q = [['142.75', 1], ['88.13', 0], ['61.50', 1], ['205.38', 1], ['33.88', 0], ['117.25', 1]] as [string, number][];
+    Q.forEach(([q, up], i) => {
+      const y = 130 + i * 62, a = clamp((k * 8 - i) * 1.5);
+      x.globalAlpha = a; x.fillStyle = up ? '#7CFF9A' : '#FF6B6B'; x.fillText((up ? '+ ' : '− ') + q, 560, y); x.globalAlpha = 1;
+    });
+    // scanlines + a little bloom of the phosphor
+    x.fillStyle = 'rgba(0,0,0,0.22)'; for (let y = 0; y < h; y += 4) x.fillRect(0, y, w, 2);
+    this.crt.needsUpdate = true;
   }
 
   /** A warm light leak from one edge (seeded per cut). */

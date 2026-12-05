@@ -76,6 +76,34 @@ put(B(30.5), 'sand_desert', -4, 'raw', off=1.0, dur=1.25, fi=0.1, fo=0.25)
 put(B(32), 'trailer_impact', 0, 'onset')
 put(B(32) - 0.05, 'falling_pieces_1', -4, 'onset')
 for j in range(12): put(B(32) + 0.3 + j * 0.05, 'ui_tick_1', -12, 'onset', pan=(j / 11 - 0.5) * 0.6)
+# e7  1867: the ticker — a hit, then the tape's chatter
+put(B(36), 'impact_small_1', -7, 'onset')
+put(B(36), 'whoosh_soft_1', -10, 'peak')
+for j in range(22): put(B(36) + 0.12 + j * 0.083, 'ui_tick_1', -15 - 4 * (j % 2), 'onset', pan=0.25)
+# e8  the pit: shouting floor
+put(B(40), 'whoosh_fast_tr', -5, 'peak')
+put(B(40), 'crowd_talk', -4, 'raw', off=22.0, dur=1.85, fi=0.04, fo=0.35)
+put(B(42), 'impact_small_1', -9, 'onset')
+# e9  1971: electronic — a suck into the board, data ticks
+put(B(44), 'reverse_suck_1', -6, 'peak')
+for j in range(8): put(B(44.5) + j * P / 2, 'ui_tick_1', -12, 'onset', pan=(j % 2 - 0.5) * 0.5)
+# e10  the 90s CRT: the quotes appear, then the dive into the glass
+put(B(48), 'air_woosh', -6, 'peak')
+for j in range(6): put(B(48.3) + 0.1 + j * 0.19, 'ui_tick_1', -13, 'onset')
+put(B(52), 'whoosh_cine_fast', -4, 'peak')
+# e11  the eye → through the pupil → the phone
+put(B(55), 'reverse_suck_1', -4, 'peak')
+put(B(55), 'impact_small_1', -6, 'onset')
+put(B(55) + 0.1, 'whoosh_soft_1', -9, 'onset')
+# e12  the rewind: eight flash frames, a reverse swell into beat 64
+for j in range(8): put(B(60) + j * P / 2, 'ui_tick_1', -7, 'onset', pan=(j % 2 - 0.5) * 0.4); put(B(60) + j * P / 2, 'impact_small_1', -17, 'onset')
+put(B(64), 'reverse_impact', -6, 'peak')
+# e13  Adam's hand → the finger → THE TOUCH (beat 68)
+put(B(64), 'wind_swoosh', -10, 'peak')
+put(B(66), 'air_woosh', -10, 'peak')
+put(B(68), 'logo_impact', -2, 'onset')
+put(B(68), 'big_impact', -9, 'onset')
+
 # ------------------------------------------------------------------ the mix
 bed = np.frombuffer(subprocess.check_output(['ffmpeg', '-v', 'error', '-i', f'{ROOT}/audio/bed.wav', '-f', 'f32le', '-ac', '2', '-ar', str(SR), '-']), np.float32).reshape(-1, 2)
 M = OUT.copy(); M[:len(bed)] += bed[:len(M)]

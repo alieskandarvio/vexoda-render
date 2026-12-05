@@ -1,0 +1,456 @@
+{
+ "source": "plan.py (captions on the beat grid)",
+ "lines": [
+  {
+   "text": "Before money existed…",
+   "start": 0.08,
+   "end": 1.825,
+   "words": [
+    {
+     "w": "Before",
+     "start": 0.08,
+     "end": 0.38
+    },
+    {
+     "w": "money",
+     "start": 0.15,
+     "end": 0.45
+    },
+    {
+     "w": "existed…",
+     "start": 0.22,
+     "end": 0.52
+    }
+   ]
+  },
+  {
+   "text": "there was barter.",
+   "start": 1.955,
+   "end": 3.7,
+   "words": [
+    {
+     "w": "there",
+     "start": 1.955,
+     "end": 2.255
+    },
+    {
+     "w": "was",
+     "start": 2.025,
+     "end": 2.325
+    },
+    {
+     "w": "barter.",
+     "start": 2.095,
+     "end": 2.395
+    }
+   ]
+  },
+  {
+   "text": "3000 BC Mesopotamia",
+   "start": 3.83,
+   "end": 5.576,
+   "words": [
+    {
+     "w": "3000",
+     "start": 3.83,
+     "end": 4.13
+    },
+    {
+     "w": "BC",
+     "start": 3.9,
+     "end": 4.2
+    },
+    {
+     "w": "Mesopotamia",
+     "start": 3.97,
+     "end": 4.27
+    }
+   ]
+  },
+  {
+   "text": "600 BC Lydia",
+   "start": 5.706,
+   "end": 6.982,
+   "words": [
+    {
+     "w": "600",
+     "start": 5.706,
+     "end": 6.006
+    },
+    {
+     "w": "BC",
+     "start": 5.776,
+     "end": 6.076
+    },
+    {
+     "w": "Lydia",
+     "start": 5.846,
+     "end": 6.146
+    }
+   ]
+  },
+  {
+   "text": "AD 697 The gold dinar",
+   "start": 7.112,
+   "end": 8.388,
+   "words": [
+    {
+     "w": "AD",
+     "start": 7.112,
+     "end": 7.412
+    },
+    {
+     "w": "697",
+     "start": 7.182,
+     "end": 7.482
+    },
+    {
+     "w": "The",
+     "start": 7.252,
+     "end": 7.552
+    },
+    {
+     "w": "gold",
+     "start": 7.322,
+     "end": 7.622
+    },
+    {
+     "w": "dinar",
+     "start": 7.392,
+     "end": 7.692
+    }
+   ]
+  },
+  {
+   "text": "13th c. The Silk Road",
+   "start": 8.518,
+   "end": 10.264,
+   "words": [
+    {
+     "w": "13th",
+     "start": 8.518,
+     "end": 8.818
+    },
+    {
+     "w": "c.",
+     "start": 8.588,
+     "end": 8.888
+    },
+    {
+     "w": "The",
+     "start": 8.658,
+     "end": 8.958
+    },
+    {
+     "w": "Silk",
+     "start": 8.728,
+     "end": 9.028
+    },
+    {
+     "w": "Road",
+     "start": 8.798,
+     "end": 9.098
+    }
+   ]
+  },
+  {
+   "text": "16th c. Money changers",
+   "start": 10.394,
+   "end": 11.67,
+   "words": [
+    {
+     "w": "16th",
+     "start": 10.394,
+     "end": 10.694
+    },
+    {
+     "w": "c.",
+     "start": 10.464,
+     "end": 10.764
+    },
+    {
+     "w": "Money",
+     "start": 10.534,
+     "end": 10.834
+    },
+    {
+     "w": "changers",
+     "start": 10.604,
+     "end": 10.904
+    }
+   ]
+  },
+  {
+   "text": "1602 Amsterdam",
+   "start": 11.8,
+   "end": 13.545,
+   "words": [
+    {
+     "w": "1602",
+     "start": 11.8,
+     "end": 12.1
+    },
+    {
+     "w": "Amsterdam",
+     "start": 11.87,
+     "end": 12.17
+    }
+   ]
+  },
+  {
+   "text": "1730 Osaka",
+   "start": 13.675,
+   "end": 14.952,
+   "words": [
+    {
+     "w": "1730",
+     "start": 13.675,
+     "end": 13.975
+    },
+    {
+     "w": "Osaka",
+     "start": 13.745,
+     "end": 14.045
+    }
+   ]
+  },
+  {
+   "text": "And from Japan… candlesticks",
+   "start": 15.082,
+   "end": 16.827,
+   "words": [
+    {
+     "w": "And",
+     "start": 15.082,
+     "end": 15.382
+    },
+    {
+     "w": "from",
+     "start": 15.152,
+     "end": 15.452
+    },
+    {
+     "w": "Japan…",
+     "start": 15.222,
+     "end": 15.522
+    },
+    {
+     "w": "candlesticks",
+     "start": 15.292,
+     "end": 15.592
+    }
+   ]
+  },
+  {
+   "text": "1867 The stock ticker",
+   "start": 16.957,
+   "end": 18.702,
+   "words": [
+    {
+     "w": "1867",
+     "start": 16.957,
+     "end": 17.257
+    },
+    {
+     "w": "The",
+     "start": 17.027,
+     "end": 17.327
+    },
+    {
+     "w": "stock",
+     "start": 17.097,
+     "end": 17.397
+    },
+    {
+     "w": "ticker",
+     "start": 17.167,
+     "end": 17.467
+    }
+   ]
+  },
+  {
+   "text": "20th c. Trading floors",
+   "start": 18.832,
+   "end": 20.577,
+   "words": [
+    {
+     "w": "20th",
+     "start": 18.832,
+     "end": 19.132
+    },
+    {
+     "w": "c.",
+     "start": 18.902,
+     "end": 19.202
+    },
+    {
+     "w": "Trading",
+     "start": 18.972,
+     "end": 19.272
+    },
+    {
+     "w": "floors",
+     "start": 19.042,
+     "end": 19.342
+    }
+   ]
+  },
+  {
+   "text": "1971 NASDAQ",
+   "start": 20.707,
+   "end": 22.452,
+   "words": [
+    {
+     "w": "1971",
+     "start": 20.707,
+     "end": 21.007
+    },
+    {
+     "w": "NASDAQ",
+     "start": 20.777,
+     "end": 21.077
+    }
+   ]
+  },
+  {
+   "text": "1990s The internet",
+   "start": 22.582,
+   "end": 24.328,
+   "words": [
+    {
+     "w": "1990s",
+     "start": 22.582,
+     "end": 22.882
+    },
+    {
+     "w": "The",
+     "start": 22.652,
+     "end": 22.952
+    },
+    {
+     "w": "internet",
+     "start": 22.722,
+     "end": 23.022
+    }
+   ]
+  },
+  {
+   "text": "Today Every market in your pocket",
+   "start": 24.458,
+   "end": 28.078,
+   "words": [
+    {
+     "w": "Today",
+     "start": 24.458,
+     "end": 24.758
+    },
+    {
+     "w": "Every",
+     "start": 24.528,
+     "end": 24.828
+    },
+    {
+     "w": "market",
+     "start": 24.598,
+     "end": 24.898
+    },
+    {
+     "w": "in",
+     "start": 24.668,
+     "end": 24.968
+    },
+    {
+     "w": "your",
+     "start": 24.738,
+     "end": 25.038
+    },
+    {
+     "w": "pocket",
+     "start": 24.808,
+     "end": 25.108
+    }
+   ]
+  },
+  {
+   "text": "Thousands of years…",
+   "start": 28.208,
+   "end": 29.953,
+   "words": [
+    {
+     "w": "Thousands",
+     "start": 28.208,
+     "end": 28.508
+    },
+    {
+     "w": "of",
+     "start": 28.278,
+     "end": 28.578
+    },
+    {
+     "w": "years…",
+     "start": 28.348,
+     "end": 28.648
+    }
+   ]
+  },
+  {
+   "text": "…in a single touch.",
+   "start": 30.083,
+   "end": 31.828,
+   "words": [
+    {
+     "w": "…in",
+     "start": 30.083,
+     "end": 30.383
+    },
+    {
+     "w": "a",
+     "start": 30.153,
+     "end": 30.453
+    },
+    {
+     "w": "single",
+     "start": 30.223,
+     "end": 30.523
+    },
+    {
+     "w": "touch.",
+     "start": 30.293,
+     "end": 30.593
+    }
+   ]
+  },
+  {
+   "text": "From barter… to your screen.",
+   "start": 31.958,
+   "end": 37.454,
+   "words": [
+    {
+     "w": "From",
+     "start": 31.958,
+     "end": 32.258
+    },
+    {
+     "w": "barter…",
+     "start": 32.028,
+     "end": 32.328
+    },
+    {
+     "w": "to",
+     "start": 32.098,
+     "end": 32.398
+    },
+    {
+     "w": "your",
+     "start": 32.168,
+     "end": 32.468
+    },
+    {
+     "w": "screen.",
+     "start": 32.238,
+     "end": 32.538
+    }
+   ]
+  }
+ ]
+}

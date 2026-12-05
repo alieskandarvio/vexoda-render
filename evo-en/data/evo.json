@@ -1,0 +1,192 @@
+{
+ "lang": "en",
+ "P": 0.4688,
+ "S0": 9.6724,
+ "jump": {
+  "beat": 64,
+  "src": 69.679
+ },
+ "duration": 39.504,
+ "eras": [
+  {
+   "id": "e0",
+   "b0": 0,
+   "b1": 4,
+   "t0": 0.0,
+   "t1": 1.8752,
+   "year": "",
+   "title": "Before money existed…",
+   "sub": ""
+  },
+  {
+   "id": "e0b",
+   "b0": 4,
+   "b1": 8,
+   "t0": 1.8752,
+   "t1": 3.7504,
+   "year": "",
+   "title": "there was barter.",
+   "sub": "Grain for sheep"
+  },
+  {
+   "id": "e1",
+   "b0": 8,
+   "b1": 12,
+   "t0": 3.7504,
+   "t1": 5.6256,
+   "year": "3000 BC",
+   "title": "Mesopotamia",
+   "sub": "The first trade records, on clay tablets"
+  },
+  {
+   "id": "e2",
+   "b0": 12,
+   "b1": 15,
+   "t0": 5.6256,
+   "t1": 7.032,
+   "year": "600 BC",
+   "title": "Lydia",
+   "sub": "The first metal coin"
+  },
+  {
+   "id": "e2b",
+   "b0": 15,
+   "b1": 18,
+   "t0": 7.032,
+   "t1": 8.4384,
+   "year": "AD 697",
+   "title": "The gold dinar",
+   "sub": "Coin of the Umayyad state"
+  },
+  {
+   "id": "e3",
+   "b0": 18,
+   "b1": 22,
+   "t0": 8.4384,
+   "t1": 10.3136,
+   "year": "13th c.",
+   "title": "The Silk Road",
+   "sub": "Caravans linking East and West"
+  },
+  {
+   "id": "e4",
+   "b0": 22,
+   "b1": 25,
+   "t0": 10.3136,
+   "t1": 11.72,
+   "year": "16th c.",
+   "title": "Money changers",
+   "sub": "Money weighed and recorded"
+  },
+  {
+   "id": "e5",
+   "b0": 25,
+   "b1": 29,
+   "t0": 11.72,
+   "t1": 13.5952,
+   "year": "1602",
+   "title": "Amsterdam",
+   "sub": "The first shares traded on an exchange"
+  },
+  {
+   "id": "e6",
+   "b0": 29,
+   "b1": 32,
+   "t0": 13.5952,
+   "t1": 15.0016,
+   "year": "1730",
+   "title": "Osaka",
+   "sub": "The rice market: the first futures exchange"
+  },
+  {
+   "id": "e6b",
+   "b0": 32,
+   "b1": 36,
+   "t0": 15.0016,
+   "t1": 16.8768,
+   "year": "",
+   "title": "And from Japan… candlesticks",
+   "sub": "The language of charts to this day"
+  },
+  {
+   "id": "e7",
+   "b0": 36,
+   "b1": 40,
+   "t0": 16.8768,
+   "t1": 18.752,
+   "year": "1867",
+   "title": "The stock ticker",
+   "sub": "Prices, moment by moment"
+  },
+  {
+   "id": "e8",
+   "b0": 40,
+   "b1": 44,
+   "t0": 18.752,
+   "t1": 20.6272,
+   "year": "20th c.",
+   "title": "Trading floors",
+   "sub": "Shouts and hand signals"
+  },
+  {
+   "id": "e9",
+   "b0": 44,
+   "b1": 48,
+   "t0": 20.6272,
+   "t1": 22.5024,
+   "year": "1971",
+   "title": "NASDAQ",
+   "sub": "The first electronic exchange"
+  },
+  {
+   "id": "e10",
+   "b0": 48,
+   "b1": 52,
+   "t0": 22.5024,
+   "t1": 24.3776,
+   "year": "1990s",
+   "title": "The internet",
+   "sub": "Trading from a computer screen"
+  },
+  {
+   "id": "e11",
+   "b0": 52,
+   "b1": 60,
+   "t0": 24.3776,
+   "t1": 28.128,
+   "year": "Today",
+   "title": "Every market in your pocket",
+   "sub": ""
+  },
+  {
+   "id": "e12",
+   "b0": 60,
+   "b1": 64,
+   "t0": 28.128,
+   "t1": 30.0032,
+   "year": "",
+   "title": "Thousands of years…",
+   "sub": ""
+  },
+  {
+   "id": "e13",
+   "b0": 64,
+   "b1": 68,
+   "t0": 30.0032,
+   "t1": 31.8784,
+   "year": "",
+   "title": "…in a single touch.",
+   "sub": ""
+  },
+  {
+   "id": "end",
+   "b0": 68,
+   "b1": 80,
+   "t0": 31.8784,
+   "t1": 37.504,
+   "year": "",
+   "title": "From barter… to your screen.",
+   "sub": ""
+  }
+ ]
+}

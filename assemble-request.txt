@@ -1,2 +1,2 @@
-# <dir> <scale> <duration> <name> — «قناة آية مجّانًا لآخر السنة»
-aya-en 2 44.67 VEXODA-Aya-Channel-EN
+# <dir> <scale> <duration> <name> — «من المقايضة… إلى شاشتك» (the full film, Arabic)
+evo 2 39.5 VEXODA-Evolution-AR

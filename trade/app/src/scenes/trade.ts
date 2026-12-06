@@ -392,7 +392,7 @@ export default class Trade extends Scene {
       bloom = 0.42; bth = 0.82; vig = 0.4; ca = 0.3;
       if (hold) this.endCard(c, t);
       zoom = 1 + 0.03 * pulse(t, B(34), 0.18);
-      flash = Math.max(flash, 0.5 * pulse(t, B(34), 0.1));
+      flash = Math.max(flash, 0.25 * pulse(t, B(34), 0.025));   // a punch of a few frames on the hit (0.5/0.1 s washed the logo reveal grey for half a second)
       fade = prog(t, D_END - 0.85, D_END);
     }
 

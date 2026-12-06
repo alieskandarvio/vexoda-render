@@ -1,0 +1,44 @@
+{
+ "_note": "Pexels clips (Pexels licence: free to use, no attribution required). final = the 4K file. t0/dur = the source window extracted (s). use = film seconds where the clip is on screen (fetch.py extracts only clips a render range needs). matte = a person matte (footage/src/<file>, same timing as the source from 0) → alpha frames aNNNNN.jpg.",
+ "kb": {
+  "pexels": 7744210,
+  "final": "7744210/7744210-uhd_2160_4096_25fps.mp4",
+  "t0": 5.6,
+  "dur": 3.6,
+  "use": [
+   0,
+   3.6
+  ]
+ },
+ "kbplate": {
+  "pexels": 7744210,
+  "final": "7744210/7744210-uhd_2160_4096_25fps.mp4",
+  "t0": 0.3,
+  "dur": 0.04,
+  "use": [
+   0,
+   8.4
+  ]
+ },
+ "eye": {
+  "pexels": 32107165,
+  "final": "32107165/13688051_2160_3840_60fps.mp4",
+  "t0": 4.2,
+  "dur": 2.0,
+  "use": [
+   8.0,
+   10.6
+  ]
+ },
+ "hero": {
+  "pexels": 4034063,
+  "final": "4034063/4034063-uhd_2160_4096_25fps.mp4",
+  "t0": 3.0,
+  "dur": 11.04,
+  "use": [
+   9.6,
+   25.6
+  ],
+  "matte": "trader-matte-clean.mp4"
+ }
+}

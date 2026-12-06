@@ -1,2 +1,2 @@
 # <dir> <scale> <duration> <name>
-board 2 45.52 VEXODA-Board-AR
+board-en 2 47.61 VEXODA-Board-EN

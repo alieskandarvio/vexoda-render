@@ -1,2 +1,9 @@
-# «تداول» — re-render of the drop (crisp strobe), 4K (scale 2), 6 samples
-trade 10.1 11.3 2 6
+# «الرقعة» (the board) — full 1080 preview at 2 samples, 8 segments
+board 0 6 1 2
+board 6 12 1 2
+board 12 18 1 2
+board 18 24 1 2
+board 24 30 1 2
+board 30 36 1 2
+board 36 41 1 2
+board 41 46.02 1 2

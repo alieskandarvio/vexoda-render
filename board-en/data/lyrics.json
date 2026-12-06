@@ -1,0 +1,479 @@
+{
+ "source": "whisper",
+ "lines": [
+  {
+   "text": "In the market, some roll the dice…",
+   "start": 0.61,
+   "end": 2.95,
+   "words": [
+    {
+     "w": "In",
+     "start": 0.61,
+     "end": 0.738
+    },
+    {
+     "w": "the",
+     "start": 0.738,
+     "end": 0.838
+    },
+    {
+     "w": "market,",
+     "start": 0.838,
+     "end": 1.638
+    },
+    {
+     "w": "some",
+     "start": 1.718,
+     "end": 2.058
+    },
+    {
+     "w": "roll",
+     "start": 2.058,
+     "end": 2.318
+    },
+    {
+     "w": "the",
+     "start": 2.318,
+     "end": 2.498
+    },
+    {
+     "w": "dice…",
+     "start": 2.498,
+     "end": 2.95
+    }
+   ]
+  },
+  {
+   "text": "And some move the knight.",
+   "start": 3.634,
+   "end": 5.43,
+   "words": [
+    {
+     "w": "And",
+     "start": 3.634,
+     "end": 3.73
+    },
+    {
+     "w": "some",
+     "start": 3.73,
+     "end": 4.17
+    },
+    {
+     "w": "move",
+     "start": 4.17,
+     "end": 4.85
+    },
+    {
+     "w": "the",
+     "start": 4.85,
+     "end": 5.11
+    },
+    {
+     "w": "knight.",
+     "start": 5.11,
+     "end": 5.43
+    }
+   ]
+  },
+  {
+   "text": "We told you: stop guessing.",
+   "start": 6.772,
+   "end": 8.677,
+   "words": [
+    {
+     "w": "We",
+     "start": 6.772,
+     "end": 6.872
+    },
+    {
+     "w": "told",
+     "start": 6.872,
+     "end": 7.172
+    },
+    {
+     "w": "you:",
+     "start": 7.172,
+     "end": 7.432
+    },
+    {
+     "w": "stop",
+     "start": 7.432,
+     "end": 8.052
+    },
+    {
+     "w": "guessing.",
+     "start": 8.052,
+     "end": 8.677
+    }
+   ]
+  },
+  {
+   "text": "We said: hesitation is expensive.",
+   "start": 10.26,
+   "end": 12.835,
+   "words": [
+    {
+     "w": "We",
+     "start": 10.26,
+     "end": 10.355
+    },
+    {
+     "w": "said:",
+     "start": 10.355,
+     "end": 10.755
+    },
+    {
+     "w": "hesitation",
+     "start": 10.755,
+     "end": 11.395
+    },
+    {
+     "w": "is",
+     "start": 11.395,
+     "end": 12.195
+    },
+    {
+     "w": "expensive.",
+     "start": 12.275,
+     "end": 12.835
+    }
+   ]
+  },
+  {
+   "text": "That a signal without context… is just a guess.",
+   "start": 14.796,
+   "end": 18.101,
+   "words": [
+    {
+     "w": "That",
+     "start": 14.796,
+     "end": 14.915
+    },
+    {
+     "w": "a",
+     "start": 14.915,
+     "end": 15.016
+    },
+    {
+     "w": "signal",
+     "start": 15.016,
+     "end": 15.396
+    },
+    {
+     "w": "without",
+     "start": 15.396,
+     "end": 15.796
+    },
+    {
+     "w": "context…",
+     "start": 15.796,
+     "end": 16.495
+    },
+    {
+     "w": "is",
+     "start": 16.495,
+     "end": 17.175
+    },
+    {
+     "w": "just",
+     "start": 17.175,
+     "end": 17.516
+    },
+    {
+     "w": "a",
+     "start": 17.516,
+     "end": 17.656
+    },
+    {
+     "w": "guess.",
+     "start": 17.656,
+     "end": 18.101
+    }
+   ]
+  },
+  {
+   "text": "That every move has a cause.",
+   "start": 19.796,
+   "end": 21.889,
+   "words": [
+    {
+     "w": "That",
+     "start": 19.796,
+     "end": 19.976
+    },
+    {
+     "w": "every",
+     "start": 19.976,
+     "end": 20.376
+    },
+    {
+     "w": "move",
+     "start": 20.376,
+     "end": 20.856
+    },
+    {
+     "w": "has",
+     "start": 20.856,
+     "end": 21.236
+    },
+    {
+     "w": "a",
+     "start": 21.236,
+     "end": 21.376
+    },
+    {
+     "w": "cause.",
+     "start": 21.376,
+     "end": 21.889
+    }
+   ]
+  },
+  {
+   "text": "We asked you: was your profit skill… or luck?",
+   "start": 23.261,
+   "end": 26.71,
+   "words": [
+    {
+     "w": "We",
+     "start": 23.261,
+     "end": 23.381
+    },
+    {
+     "w": "asked",
+     "start": 23.381,
+     "end": 23.721
+    },
+    {
+     "w": "you:",
+     "start": 23.721,
+     "end": 23.941
+    },
+    {
+     "w": "was",
+     "start": 23.941,
+     "end": 24.421
+    },
+    {
+     "w": "your",
+     "start": 24.421,
+     "end": 24.681
+    },
+    {
+     "w": "profit",
+     "start": 24.681,
+     "end": 25.101
+    },
+    {
+     "w": "skill…",
+     "start": 25.101,
+     "end": 25.561
+    },
+    {
+     "w": "or",
+     "start": 25.561,
+     "end": 26.261
+    },
+    {
+     "w": "luck?",
+     "start": 26.261,
+     "end": 26.71
+    }
+   ]
+  },
+  {
+   "text": "The market doesn't reward effort… it rewards the plan.",
+   "start": 28.26,
+   "end": 32.39,
+   "words": [
+    {
+     "w": "The",
+     "start": 28.26,
+     "end": 28.413
+    },
+    {
+     "w": "market",
+     "start": 28.413,
+     "end": 28.773
+    },
+    {
+     "w": "doesn't",
+     "start": 28.773,
+     "end": 29.213
+    },
+    {
+     "w": "reward",
+     "start": 29.213,
+     "end": 29.673
+    },
+    {
+     "w": "effort…",
+     "start": 29.673,
+     "end": 30.113
+    },
+    {
+     "w": "it",
+     "start": 30.853,
+     "end": 30.953
+    },
+    {
+     "w": "rewards",
+     "start": 30.953,
+     "end": 31.553
+    },
+    {
+     "w": "the",
+     "start": 31.553,
+     "end": 31.753
+    },
+    {
+     "w": "plan.",
+     "start": 31.753,
+     "end": 32.39
+    }
+   ]
+  },
+  {
+   "text": "Every move we taught you…",
+   "start": 34.591,
+   "end": 35.871,
+   "words": [
+    {
+     "w": "Every",
+     "start": 34.591,
+     "end": 34.771
+    },
+    {
+     "w": "move",
+     "start": 34.771,
+     "end": 35.131
+    },
+    {
+     "w": "we",
+     "start": 35.131,
+     "end": 35.331
+    },
+    {
+     "w": "taught",
+     "start": 35.331,
+     "end": 35.671
+    },
+    {
+     "w": "you…",
+     "start": 35.671,
+     "end": 35.871
+    }
+   ]
+  },
+  {
+   "text": "was part of one plan.",
+   "start": 36.488,
+   "end": 38.116,
+   "words": [
+    {
+     "w": "was",
+     "start": 36.488,
+     "end": 36.638
+    },
+    {
+     "w": "part",
+     "start": 36.638,
+     "end": 36.958
+    },
+    {
+     "w": "of",
+     "start": 36.958,
+     "end": 37.218
+    },
+    {
+     "w": "one",
+     "start": 37.218,
+     "end": 37.498
+    },
+    {
+     "w": "plan.",
+     "start": 37.498,
+     "end": 38.116
+    }
+   ]
+  },
+  {
+   "text": "The market is not a dice roll.",
+   "start": 39.713,
+   "end": 41.673,
+   "words": [
+    {
+     "w": "The",
+     "start": 39.713,
+     "end": 39.773
+    },
+    {
+     "w": "market",
+     "start": 39.773,
+     "end": 40.093
+    },
+    {
+     "w": "is",
+     "start": 40.093,
+     "end": 40.573
+    },
+    {
+     "w": "not",
+     "start": 40.573,
+     "end": 40.913
+    },
+    {
+     "w": "a",
+     "start": 40.913,
+     "end": 41.133
+    },
+    {
+     "w": "dice",
+     "start": 41.133,
+     "end": 41.413
+    },
+    {
+     "w": "roll.",
+     "start": 41.413,
+     "end": 41.673
+    }
+   ]
+  },
+  {
+   "text": "Trade with a plan, with VEXODA.",
+   "start": 42.507,
+   "end": 44.947,
+   "words": [
+    {
+     "w": "Trade",
+     "start": 42.507,
+     "end": 42.867
+    },
+    {
+     "w": "with",
+     "start": 42.867,
+     "end": 43.127
+    },
+    {
+     "w": "a",
+     "start": 43.127,
+     "end": 43.267
+    },
+    {
+     "w": "plan,",
+     "start": 43.267,
+     "end": 43.587
+    },
+    {
+     "w": "with",
+     "start": 43.167,
+     "end": 43.967
+    },
+    {
+     "w": "VEXODA.",
+     "start": 44.427,
+     "end": 44.947
+    }
+   ]
+  }
+ ]
+}

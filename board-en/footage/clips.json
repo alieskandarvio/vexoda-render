@@ -1,0 +1,57 @@
+{
+ "_note": "the cards: windows of our own reels (4K finals, cut at a keyframe with -c copy; t0 = window start in the cut file). use = film seconds the card plays.",
+ "aiflow": {
+  "final": "local/aiflow.mp4",
+  "t0": 2.283333,
+  "dur": 3.0,
+  "use": [
+   6.8,
+   10.1
+  ]
+ },
+ "hesit": {
+  "final": "local/hesit.mp4",
+  "t0": 0.3,
+  "dur": 3.63,
+  "use": [
+   10.3,
+   14.6
+  ]
+ },
+ "ctx": {
+  "final": "local/ctx.mp4",
+  "t0": 3.2,
+  "dur": 4.5,
+  "use": [
+   14.8,
+   19.6
+  ]
+ },
+ "goldwhy": {
+  "final": "local/goldwhy.mp4",
+  "t0": 1.6,
+  "dur": 3.0,
+  "use": [
+   19.8,
+   23.1
+  ]
+ },
+ "plan": {
+  "final": "local/plan.mp4",
+  "t0": 1.633333,
+  "dur": 4.5,
+  "use": [
+   23.3,
+   28.1
+  ]
+ },
+ "acad": {
+  "final": "local/acad.mp4",
+  "t0": 0.333333,
+  "dur": 4.28,
+  "use": [
+   28.3,
+   34.6
+  ]
+ }
+}

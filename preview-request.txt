@@ -1,19 +1,7 @@
-# «تداول» — the full film, 4K (scale 2), 6 samples
+# «تداول» — re-render of the keyboard + eye segments (kbplate window fix), 4K (scale 2), 6 samples
 trade 0 2.0 2 6
 trade 2.0 3.6 2 6
 trade 3.6 5.2 2 6
 trade 5.2 6.8 2 6
 trade 6.8 8.2 2 6
 trade 8.2 10.1 2 6
-trade 10.1 11.3 2 6
-trade 11.3 12.5 2 6
-trade 12.5 13.7 2 6
-trade 13.7 14.9 2 6
-trade 14.9 16.1 2 6
-trade 16.1 17.3 2 6
-trade 17.3 18.5 2 6
-trade 18.5 19.7 2 6
-trade 19.7 20.9 2 6
-trade 20.9 22.4 2 6
-trade 22.4 24.0 2 6
-trade 24.0 25.6 2 6

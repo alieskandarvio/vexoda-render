@@ -1,0 +1,68 @@
+# Person mattes for footage (Robust Video Matting on the runner's CPU): one job per line of matte-request.txt —
+# "<name> <videos.pexels.com relative path> <t0> <dur>" — uploaded to the «matte» release as <name>-matte.mp4 (+ a check video).
+name: matte
+
+on:
+  push:
+    branches: [main]
+    paths: ['matte-request.txt']
+
+permissions:
+  contents: write
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      items: ${{ steps.p.outputs.items }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: matte-request.txt
+          sparse-checkout-cone-mode: false
+      - id: p
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 - <<'PY' >> "$GITHUB_OUTPUT"
+          import json
+          out = []
+          for l in open('matte-request.txt'):
+              f = l.split()
+              if not f or f[0].startswith('#'): continue
+              out.append({'name': f[0], 'rel': f[1], 't0': f[2], 'dur': f[3]})
+          print('items=' + json.dumps(out))
+          PY
+          gh release view matte -R "$GITHUB_REPOSITORY" >/dev/null 2>&1 || gh release create matte -R "$GITHUB_REPOSITORY" --title "Mattes" --notes "person mattes for footage" --latest=false
+
+  matte:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    name: matte ${{ matrix.p.name }}
+    strategy:
+      fail-fast: false
+      matrix:
+        p: ${{ fromJSON(needs.plan.outputs.items) }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: /ci/
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: matte
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          bash ci/ffmpeg.sh
+          pip install -q torch torchvision --index-url https://download.pytorch.org/whl/cpu
+          pip install -q numpy
+          python3 ci/matte.py ${{ matrix.p.name }} ${{ matrix.p.rel }} ${{ matrix.p.t0 }} ${{ matrix.p.dur }}
+          ls -la *-matte*.mp4
+          gh release upload matte ${{ matrix.p.name }}-matte.mp4 ${{ matrix.p.name }}-matte-check.mp4 --clobber -R "$GITHUB_REPOSITORY"

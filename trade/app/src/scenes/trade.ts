@@ -195,7 +195,8 @@ export default class Trade extends Scene {
   }
 
   override async prepare(t0: number, t1: number) {
-    const need: Promise<void>[] = [this.S.plate!.need(0, 0)];
+    const need: Promise<void>[] = [];
+    if (t0 < B(13) + 0.05) need.push(this.S.plate!.need(0, 0));   // the clean plate: keyboard section only (other render ranges have no plate frames)
     if (t0 < 3.8) need.push(this.S.kb!.need(t0, Math.min(t1, 3.6)));
     if (t1 > B(13) - 0.1 && t0 < B(16) + 0.1) need.push(this.S.eye!.need(Math.max(t0, B(13)), Math.min(t1, B(16))));
     if (t1 > B(16) - 0.1) need.push(this.C.hero!.need(this.heroLt(Math.max(t0, B(16))), this.heroLt(t1)));

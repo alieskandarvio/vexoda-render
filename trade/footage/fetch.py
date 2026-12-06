@@ -2,7 +2,8 @@
 # into app/public/foot/<id>/ + foot/manifest.json (the engine's Clip format).
 #   python3 footage/fetch.py <project dir> [from to] [--dev]
 # final: the 4K/HD file, frames at 2160 px wide (vertical 4K) · --dev: the 360p preview, 540 px (layout checks on a laptop/server)
-# Only clips whose "use" window overlaps [from-1, to+1] are fetched (a render job of one segment needs only its own).
+# Only clips whose "use" window overlaps [from-1, to+1] get frames (a render job of one segment needs only its own);
+# the others get a manifest entry without frames ("stub"), so a scene that opens every clip in init() still starts.
 import json, os, subprocess, sys, urllib.request
 D = sys.argv[1]; args = [a for a in sys.argv[2:] if not a.startswith('--')]; dev = '--dev' in sys.argv
 A, Z = (float(args[0]), float(args[1])) if len(args) >= 2 else (-1e9, 1e9)
@@ -13,7 +14,7 @@ cache = os.path.join(D, 'footage/src'); os.makedirs(cache, exist_ok=True)
 W = 540 if dev else 2160
 for cid, c in clips.items():
     u0, u1 = c['use']
-    if u1 < A - 1 or u0 > Z + 1: continue
+    inrange = not (u1 < A - 1 or u0 > Z + 1)
     rel = c.get('dev') if dev and c.get('dev') else c['final']; mp4 = os.path.join(cache, ('dev-' if dev else '') + rel.replace('/', '_'))
     if not os.path.exists(mp4):
         req = urllib.request.Request('https://videos.pexels.com/video-files/' + rel, headers={'User-Agent': 'Mozilla/5.0'})
@@ -23,6 +24,16 @@ for cid, c in clips.items():
                 if not b: break
                 f.write(b)
         os.replace(mp4 + '.part', mp4)
+    if not inrange:
+        # outside this render range: a manifest entry only (no frames), so the scene's init() still finds every clip;
+        # prepare()/render() never touch its frames here. Sizes as the extraction below would make them.
+        pr = json.loads(subprocess.check_output(['ffprobe', '-v', 'error', '-select_streams', 'v:0', '-show_entries', 'stream=r_frame_rate,width,height', '-of', 'json', mp4]))['streams'][0]
+        n_, d_ = map(int, pr['r_frame_rate'].split('/')); fps = n_ / d_
+        w_out = min(W, pr['width']) if pr['width'] <= pr['height'] else W * 16 // 9
+        man[cid] = {'id': cid, 'fps': round(fps, 3), 'n': max(1, round(c['dur'] * fps)), 'w': w_out, 'h': round(pr['height'] * w_out / pr['width'] / 2) * 2, 't0': c['t0'], 'stub': True}
+        if c.get('matte'): man[cid]['alpha'] = True
+        print(cid, 'stub', man[cid], flush=True)
+        continue
     out = os.path.join(foot, cid); os.makedirs(out, exist_ok=True)
     for f in os.listdir(out):
         if f.endswith('.jpg'): os.remove(os.path.join(out, f))

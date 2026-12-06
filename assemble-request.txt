@@ -1,2 +1,2 @@
 # <dir> <scale> <duration> <name>
-trade 2 25.6 VEXODA-Trade-AR
+board 2 45.52 VEXODA-Board-AR

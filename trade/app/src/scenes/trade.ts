@@ -387,7 +387,7 @@ export default class Trade extends Scene {
       }
       this.cards3(cs, 1, t);
       comp.draw(renderer, this.rt3.texture, out);
-      flash = 0.6 * pulse(t, B(16), 0.05);
+      flash = 0.45 * pulse(t, B(16), 0.03);   // the drop: a crisp strobe like the reference's (0.6/0.05 s left 0.4 s of grey over the card burst)
       zblur = 0.6 * (1 - sIn);
       bloom = 0.42; bth = 0.82; vig = 0.4; ca = 0.3;
       if (hold) this.endCard(c, t);

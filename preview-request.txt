@@ -1,2 +1,2 @@
-# «تداول» — re-render of the logo hit (short flash), 4K (scale 2), 6 samples
-trade 20.9 22.4 2 6
+# «تداول» — re-render of the drop (crisp strobe), 4K (scale 2), 6 samples
+trade 10.1 11.3 2 6

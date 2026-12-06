@@ -408,9 +408,13 @@ export default class Board extends Scene {
       return { pos: rg.pos, look: rg.look, fov: 30 };
     }
     // the payoff: a high three-quarter, then the crane to straight above (far ranks at the top: the V upright)
+    // it never stops (Ali 12-06): the turn runs on to the hit (the V comes upright on it), and from the end of the line the
+    // camera pushes into the V, gathering speed, until the hit
     const u = ease.inOutCubic(prog(t, po.P + 0.15, po.top + 0.2));
-    const c = V3(-0.5, 0, lerp(-0.35, 1.1, u));                      // ends with the board high in the frame (the type goes below)
-    const el = lerp(0.62, Math.PI / 2 - 0.0008, u), az = lerp(0.55, 0, u), rad = lerp(13.5, 30.5, u);
+    const push = ease.inCubic(prog(t, po.top - 0.3, po.hit));
+    const c = V3(-0.5, 0, lerp(-0.35, 1.1, u) - 0.5 * push);         // ends with the board high in the frame (the type goes below)
+    const el = lerp(0.62, Math.PI / 2 - 0.0008, u), az = lerp(0.55, 0, ease.inOutSine(prog(t, po.P + 0.15, po.hit)));
+    const rad = lerp(13.5, 30.5, u) - 5.5 * push;
     const pos = c.clone().add(V3(Math.sin(az) * Math.cos(el) * rad, Math.sin(el) * rad, Math.cos(az) * Math.cos(el) * rad));
     return { pos, look: c, fov: 30 };
   }
@@ -581,7 +585,7 @@ export default class Board extends Scene {
     this.trailMat.uniforms.sweep!.value = t >= po.P ? lerp(-0.1, 1.1, sw) : -1;
     this.trailMat.uniforms.sk!.value = t >= po.P && sw > 0 && sw < 1 ? 1 : 0;
     if (t >= po.P) for (let k = 0; k < 7; k++) lit[idx(...PATH[k]!)] = Math.max(lit[idx(...PATH[k]!)]!, 0.55 + 0.6 * pulse(t, wOne.start - 0.1 + k * 0.1, 0.2));
-    const dim = ease.inOutSine(prog(t, po.silence - 0.05, po.silence + 0.35));
+    const dim = ease.inOutSine(prog(t, po.top - 0.1, po.silence + 0.1));   // all but the V goes dark during the push
     this.boardMat.uniforms.bk!.value = 1 - 0.85 * dim;
     this.key.intensity = 1.6 * (1 - 0.9 * dim); this.rim.intensity *= 1 - 0.9 * dim;
     this.trailMat.uniforms.k!.value = 1 + 0.6 * dim;
@@ -610,12 +614,14 @@ export default class Board extends Scene {
     comp.draw(renderer, O.upload(), out);
 
     // ---- post: a strobe of a few frames on the drop and the hit, nothing else
-    let flash = 0.35 * pulse(t, pl.drop, 0.03) + 0.28 * pulse(t, po.hit, 0.025);
+    // strobes, not washes: the flash is added in linear light, so its tail reads milky grey in sRGB ⇒ short half-lives
+    let flash = 0.35 * pulse(t, pl.drop, 0.018) + 0.3 * pulse(t, po.hit, 0.013);
     for (const r of R) flash += 0.05 * pulse(t, r.land, 0.03);
     const zoom = 1 + 0.012 * R.reduce((a, r) => a + pulse(t, r.land, 0.12), 0) + 0.03 * pulse(t, po.hit, 0.18);
     const fade = 1 - ease.outCubic(prog(t, 0, 0.7));
     const zblur = 0.55 * Math.sin(Math.PI * this.whip4(t));
-    return { flat: 0, bloom: 0.35, bloomThreshold: 0.8, halation: 0.04, ca: 0.12, grain: 0.0, vignette: 0.35, zoom, zblur, flash, fade, invert: 0, punch: 0 };
+    const clean = 1 - prog(t, po.hit, po.hit + 0.3);                 // the end card: no bloom, halation or fringes on the logo and the type
+    return { flat: 0, bloom: 0.35 * clean, bloomThreshold: 0.8, halation: 0.04 * clean, ca: 0.12 * clean, grain: 0.0, vignette: 0.35, zoom, zblur, flash, fade, invert: 0, punch: 0 };
   }
 
   // ================================================================== type
@@ -630,7 +636,7 @@ export default class Board extends Scene {
     const BRK: Record<number, string> = { 0: 'السوق،', 4: 'سياق…', 6: 'وسألناكم:', 7: 'الجهد…', 8: 'نقلةٍ', 9: 'جزءًا' };
     for (let i = 0; i <= 9; i++) {
       const l = ly.lines[i]!; const next = ly.lines[i + 1];
-      const outT = Math.min(l.end + 0.55, next ? next.start - 0.04 : 1e9);
+      const outT = Math.min(l.end + 0.55, next ? next.start - 0.3 : 1e9);   // gone (0.22 s fade) before the next line's first word
       if (t < l.start - 0.1 || t > outT + 0.25) continue;
       const fo = 1 - prog(t, outT, outT + 0.22);
       const size = 54, y = 1488;
@@ -694,7 +700,7 @@ export default class Board extends Scene {
     const fk = ease.outCubic(prog(t, po.hit, po.hit + 0.18));
     if (fk > 0) {
       c.save(); c.translate(ox, oy);
-      c.shadowColor = 'rgba(146,199,32,0.6)'; c.shadowBlur = 50 * fk;
+      // the brand lockup clean, as in the identity (a shadow here was cut by each letter's mask into green boxes)
       const lk = [0, 1, 2, 3, 4].map((i) => ease.outCubic(prog(t, po.hit + 0.55 + i * 0.06, po.hit + 1.0 + i * 0.06)));
       drawLockup(c, L, L.W * sc, { vk: [fk, fk], lk, vCol: LIME, lCol: TXT });
       c.restore();

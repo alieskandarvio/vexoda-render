@@ -1,8 +1,8 @@
 {
- "_note": "Pexels clips (Pexels licence: free to use, no attribution required). final = the 4K/HD file, dev = the 360p preview. t0/dur = the source window extracted (s). use = film seconds where the clip is on screen (fetch.py extracts only clips a render range needs).",
+ "_note": "Pexels clips (Pexels licence: free to use, no attribution required). final = the 4K/HD file, dev = the 360p preview. t0/dur = the source window extracted (s). use = film seconds where the clip must be extractable (night: the whole film, because init() loads every clip) (fetch.py extracts only clips a render range needs).",
  "selfie": { "pexels": 16246186, "final": "16246186/16246186-uhd_2160_3840_60fps.mp4", "dev": "16246186/16246186-sd_360_640_30fps.mp4", "t0": 0.0, "dur": 4.0, "use": [0, 7.2] },
  "conv": { "pexels": 27257027, "final": "27257027/12103858_2160_3840_30fps.mp4", "dev": "27257027/12103853_360_640_30fps.mp4", "t0": 1.2, "dur": 1.4, "use": [0.7, 7.2] },
  "yacht": { "pexels": 31873241, "final": "31873241/13576929_2160_3840_60fps.mp4", "dev": "31873241/13576924_360_640_60fps.mp4", "t0": 2.2, "dur": 1.4, "use": [1.5, 7.2] },
  "party": { "pexels": 6396120, "final": "6396120/6396120-hd_1080_1920_25fps.mp4", "dev": "6396120/6396120-sd_360_640_25fps.mp4", "t0": 0.4, "dur": 1.4, "use": [2.3, 7.2] },
- "night": { "pexels": 6943536, "final": "6943536/6943536-uhd_2160_4096_25fps.mp4", "dev": "6943536/6943536-sd_338_640_25fps.mp4", "t0": 0.8, "dur": 6.0, "use": [6.8, 10.4] }
+ "night": { "pexels": 6943536, "final": "6943536/6943536-uhd_2160_4096_25fps.mp4", "dev": "6943536/6943536-sd_338_640_25fps.mp4", "t0": 0.8, "dur": 6.0, "use": [0, 10.4] }
 }

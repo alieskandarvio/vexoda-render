@@ -5,12 +5,17 @@
 #   the timeline: a soft whoosh, select ticks as the tracks come in, the finger's click
 #   the drag: the reel's own music scrubbed backward at the playhead's speed + a tape rewind; the snap: a deep hit
 #   the deleted scene: the eye's click, a suck into the push-in, a low room drone + heartbeat, the phone's buzz + pop
+# Act 2 (from the first rewind): rewinds between the deleted scenes (tape rewind, glitch at the cut, a landing thud, digit ticks),
+#   his phone's speaker playing the same reel (m301 band-limited) → tap → freeze (tape stop + glitch), «نفسُ الليلة… بقرارٍ مختلف.»,
+#   the editor (marquee swish, delete crunch, lime drops, play key), the new cut under Mixkit 587 «hopeful» (from src 27.1: quiet, then
+#   its bloom on the take-profit notification and its hit on the logo), the save tap + toast, the fast-forward, the end texts.
 # Writes audio/mix.wav (48 kHz stereo, −14 LUFS integrated, peak ≤ −1 dBTP approx) and audio/voiceover.mp3 (the preview's audio).
 #   python3 analysis/mix.py
 import json, os, subprocess
 import numpy as np
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 P = json.load(open(f'{ROOT}/data/plan.json'))
+A = P['act2']; E = A['edit']; FR2 = A['freeze']
 SR = 48000
 D = P['D']
 N = int(D * SR) + 1
@@ -115,14 +120,15 @@ place(tick, P['snap'] - 0.05, -8)
 place(click, P['eye'], -4)
 place(load('reverse_suck_1.mp3'), P['expand'][0] - 0.65, -12)
 place(load('heart_trans.mp3'), P['expand'][1] - 0.05, -6)
-place(load('heart_one.mp3'), P['expand'][1] + 0.55, -10, a=0.15, dur=D - P['expand'][1] - 0.55, fade_out=0.4)
+place(load('heart_one.mp3'), P['expand'][1] + 0.55, -10, a=0.15, dur=FR2 - P['expand'][1] - 0.55, fade_out=0.05)   # stops dead on his tap's freeze
 # a low room drone (two detuned sines + filtered noise), fading in from the eye
 tt = t_axis
 dr = (0.5 * np.sin(2 * np.pi * 55 * tt) + 0.35 * np.sin(2 * np.pi * 82.6 * tt + 0.7) + 0.2 * np.sin(2 * np.pi * 110.3 * tt)) * (0.75 + 0.25 * np.sin(2 * np.pi * 0.23 * tt))
 rng = np.random.default_rng(7); nz = rng.standard_normal(N)
 k_ = 0.02; lp = np.zeros(N)                                    # one-pole low-pass ~150 Hz
 for i in range(1, N): lp[i] = lp[i - 1] + k_ * (nz[i] - lp[i - 1])
-env = np.clip((tt - P['eye']) / 0.8, 0, 1) * (1 - np.clip((tt - P['fade'][0]) / (P['fade'][1] - P['fade'][0]), 0, 1))
+# full under the deleted scenes; on the freeze it drops to a low hold (the say + the editor), then leaves under the new music
+env = np.clip((tt - P['eye']) / 0.8, 0, 1) * np.where(tt < FR2, 1.0, 0.35 + 0.65 * np.clip(1 - (tt - FR2) / 0.12, 0, 1)) * (1 - np.clip((tt - E['play']) / 1.2, 0, 1))
 amb = (dr * db(-30) + lp * db(-14)) * env
 out[:, 0] += amb; out[:, 1] += amb * 0.96
 # the phone: a double buzz (150 Hz, pulsed) and the banner's pop
@@ -134,6 +140,74 @@ for a0 in (0.0, 0.38):
 bz = np.convolve(bz, np.ones(24) / 24, mode='same')
 place(np.stack([bz, bz], 1).astype(np.float32), nt - 0.1, -17)
 place(load('pop_notif.mp3'), nt + 0.02, -10, dur=0.6, fade_out=0.2)
+
+# ================================================================ act 2
+from scipy.signal import butter, sosfilt
+whc, rw, gb, isb = load('whoosh_cine_fast.mp3'), load('rewind.mp3'), load('glitch_break.mp3'), load('impact_small_1.mp3')
+# ---- the rewinds: the tape winding back into the earlier scene, a glitch on the cut, a thud as it lands; the clock's digits tick
+for k, (a, b) in enumerate(A['jumps']):
+    place(rw, a - 0.03, -11, a=0.4, dur=b - a + 0.05, fade_out=0.1)
+    place(gq, a + (b - a) * 0.45, -9, a=0.35, dur=0.14)
+    place(isb, b - 0.02, -13, pan=0.0)
+    for q in range(3): place(tick, a + (b - a) * (0.2 + q * 0.12), -18 - q, pan=0.3 - q * 0.3)
+# ---- his phone: the same reel out of its small speaker (band-limited, quieter), from the reel's own position
+bad = A['scenes'][4]
+sp = (t_axis >= bad['t0'] - 0.1) & (t_axis < FR2 + TS)
+tt2 = t_axis[sp]
+r = A['reel0'] + (bad['src'] + (tt2 - bad['t0'])) - bad['src']
+ps = s0 + np.minimum(r, A['reel0'] + (FR2 - bad['t0']))
+g2 = np.clip((tt2 - (bad['t0'] - 0.1)) / 0.15, 0, 1)
+ts = tt2 >= FR2
+u2 = (tt2[ts] - FR2) / TS
+ps[ts] = s0 + A['reel0'] + (FR2 - bad['t0']) + TS * (1 - (1 - u2) ** 2.5) / 2.5
+g2[ts] *= (1 - u2) ** 0.6
+fi = ps * SR; i0 = np.clip(fi.astype(int), 0, len(mus) - 2); f_ = (fi - i0)[:, None]
+ph_ = (mus[i0] * (1 - f_) + mus[i0 + 1] * f_) * g2[:, None]
+ph_ = sosfilt(butter(4, [380, 3800], 'bandpass', fs=SR, output='sos'), ph_, axis=0) * db(-3)
+out[np.where(sp)[0]] += ph_.astype(np.float32)
+# the tap on «تابِعْ توصياتي» → «تمّت المتابعة»
+t_tap = bad['t0'] + (A['tapSrc'] - bad['src'])
+place(key, t_tap - 0.1, -2)
+place(sel, t_tap + 0.07, -11)
+# ---- the freeze on his tap
+place(gb, FR2 - 0.1, -9, dur=0.9, fade_out=0.25)
+place(gq, FR2 + 0.08, -6, a=0.35, dur=0.18)
+place(gq, FR2 + 0.2, -8, a=0.85, dur=0.15)
+place(isb, FR2, -10)
+# «نفسُ الليلة…» (a breath of air) · «بقرارٍ مختلف.» (a low hit, swelling into it)
+place(ws, A['say'][0][0] - 0.2, -17)
+place(bi, A['say'][1][0] - 0.55, -15, a=1.6, dur=1.6, fade_out=0.8)
+# ---- the editor, second visit
+place(ws, E['in'][0] - 0.1, -19)
+for k, t in enumerate([E['in'][0] + 0.35, E['in'][0] + 0.5, E['in'][0] + 0.62]): place(sel, t, -13 - k)
+place(click, E['marquee'][0], -9)
+place(whc, E['marquee'][0] - 0.05, -20, dur=0.6, fade_out=0.2)
+for q in range(4): place(tick, E['marquee'][0] + 0.12 + q * 0.1, -16, pan=-0.4 + q * 0.27)   # each red clip lighting up as it is selected
+place(key, E['del'] - 0.1, 4)
+place(gb, E['del'], -12, a=0.15, dur=0.45, fade_out=0.15)
+for q in range(6): place(tick, E['del'] + 0.18 + q * 0.05, -20 - q, pan=-0.6 + q * 0.24)    # the shards
+for q in range(3): place(sel, E['drop'][0] + q * 0.08 + 0.18, -10 - q, pan=-0.3 + q * 0.3)
+place(key, E['play'] - 0.1, 4)
+place(click, E['play'], -8)
+place(ws, E['out'][0] + 0.05, -14)
+# ---- the new cut: Mixkit 587 from src 27.1 (quiet), its bloom on the notification, its hit on the logo
+mu2 = load(f'{ROOT}/audio/m587.mp3')
+M = A['music']
+s2 = mu2[int(M['src0'] * SR):int((M['src0'] + D - M['at'] + 0.1) * SR)].copy()
+fin = int(0.25 * SR); s2[:fin] *= np.linspace(0, 1, fin)[:, None]
+place(s2, M['at'], -1, fade_out=0)
+# the save tap → the toast · the fast-forward · the take-profit notification
+place(key, A['press'] - 0.1, -2)
+place(load('pop_notif.mp3'), A['swap'], -13, dur=0.5, fade_out=0.2)
+place(rw[::-1].copy(), A['ff'][0] - 0.05, -14, a=0.0, dur=A['ff'][1] - A['ff'][0] + 0.1, fade_out=0.1)
+place(whc, A['ff'][0] - 0.1, -16)
+place(load('pop_notif.mp3'), A['notif'] + 0.02, -9, dur=0.6, fade_out=0.2)
+# ---- the end card
+e = A['end']
+place(ws, e['l1'] - 0.2, -19)
+place(ws, e['l2'] - 0.2, -16)
+place(isb, e['logo'], -11)
+place(tick, e['url'], -18)
 
 # ---- the end fade, loudness
 fa = np.clip((t_axis - P['fade'][0]) / (P['fade'][1] - P['fade'][0]), 0, 1)

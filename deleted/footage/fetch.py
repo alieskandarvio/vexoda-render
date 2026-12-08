@@ -3,6 +3,7 @@
 #   python3 footage/fetch.py <project dir> [from to] [--dev]
 # final: the 4K/HD file, frames at 2160 px wide (vertical 4K) · --dev: the 360p preview, 540 px (layout checks on a laptop/server)
 # Only clips whose "use" window overlaps [from-1, to+1] are fetched (a render job of one segment needs only its own).
+# A clip's footage/tracks/<id>.json (a phone screen's corners) is copied to foot/<id>/track.json.
 import json, os, subprocess, sys, urllib.request
 D = sys.argv[1]; args = [a for a in sys.argv[2:] if not a.startswith('--')]; dev = '--dev' in sys.argv
 A, Z = (float(args[0]), float(args[1])) if len(args) >= 2 else (-1e9, 1e9)
@@ -34,5 +35,8 @@ for cid, c in clips.items():
     n = len([f for f in os.listdir(out) if f.endswith('.jpg')])
     from_w = subprocess.check_output(['ffprobe', '-v', 'error', '-show_entries', 'stream=width,height', '-of', 'csv=p=0', os.path.join(out, '00000.jpg')]).decode().strip().split(',')
     man[cid] = {'id': cid, 'fps': round(fps, 3), 'n': n, 'w': int(from_w[0]), 'h': int(from_w[1]), 't0': c['t0']}
+    trk = os.path.join(D, 'footage/tracks', cid + '.json')
+    if os.path.exists(trk):
+        import shutil; shutil.copy(trk, os.path.join(out, 'track.json'))
     print(cid, man[cid], flush=True)
 json.dump(man, open(man_p, 'w'), indent=1)

@@ -1,0 +1,25 @@
+{
+ "_note": "«المشاهد المحذوفة» — trial 1 (the break + the rewind + deleted scene 1). Film seconds. The guru reel is cut on the music's beat (Mixkit 301 «Never Going Broke», beat 0.774 s, music src 11.393 = film 0). Read by scenes/deleted.ts and analysis/mix.py.",
+ "D": 10.4,
+ "music": { "id": 301, "src0": 11.393, "beat": 0.774 },
+ "reel": [
+  { "clip": "selfie", "a": 0.0, "b": 0.774, "src": 0.30 },
+  { "clip": "conv", "a": 0.774, "b": 1.548, "src": 1.40 },
+  { "clip": "yacht", "a": 1.548, "b": 2.322, "src": 2.40 },
+  { "clip": "party", "a": 2.322, "b": 3.096, "src": 0.70 },
+  { "clip": "selfie", "a": 3.096, "b": 3.870, "src": 2.30 }
+ ],
+ "freeze": 3.87,
+ "glitch": [3.87, 4.2],
+ "fall": { "t0": 4.2, "g": 16000, "floor": 1904, "e": 0.3 },
+ "nle": [5.0, 5.8],
+ "press": 5.9,
+ "scrub": [6.0, 7.15],
+ "snap": 7.15,
+ "eye": 7.32,
+ "expand": [7.45, 8.1],
+ "deleted": [{ "id": "night", "a": -5.6, "b": -1.6, "src": 1.2, "clock": "03:12", "label": "المشهد المحذوف ١" }],
+ "more": [[-9.9, -6.3], [-13.6, -10.5], [-17.8, -14.3]],
+ "notif": 8.55,
+ "fade": [10.15, 10.4]
+}

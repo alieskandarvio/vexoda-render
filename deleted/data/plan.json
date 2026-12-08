@@ -321,6 +321,60 @@
    "src0": 27.1,
    "bloom": 27.45,
    "hit": 33.9
+  },
+  "en": {
+   "scenes": {
+    "s1": {
+     "clock": "03:12",
+     "part": "AM",
+     "label": "DELETED SCENE 1"
+    },
+    "s2": {
+     "clock": "01:04",
+     "part": "AM",
+     "label": "DELETED SCENE 2",
+     "line": "You went in\n*with no stop loss.*"
+    },
+    "s3": {
+     "clock": "11:40",
+     "part": "PM",
+     "label": "DELETED SCENE 3",
+     "line": "You *doubled the trade*\nto win it back."
+    },
+    "s4": {
+     "clock": "10:15",
+     "part": "PM",
+     "label": "DELETED SCENE 4",
+     "line": "And you *believed a reel.*"
+    },
+    "bad": {
+     "clock": "10:15",
+     "part": "PM",
+     "label": "DELETED SCENE 4",
+     "line": "And you *believed a reel.*"
+    },
+    "good": {
+     "clock": "10:15",
+     "part": "PM",
+     "label": "EDITED VERSION",
+     "line": "You set your *stop…*\nand your *target.*"
+    },
+    "sleep": {
+     "clock": "03:12",
+     "part": "AM",
+     "label": "EDITED VERSION",
+     "line": "While you *slept.*"
+    }
+   },
+   "say": [
+    "Same night…",
+    "A *different* call."
+   ],
+   "lime": [
+    "Plan",
+    "Sleep",
+    "Target"
+   ]
   }
  }
 }

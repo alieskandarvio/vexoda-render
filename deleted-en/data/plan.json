@@ -1,0 +1,380 @@
+{
+ "_note": "«المشاهد المحذوفة» — the full film. Film seconds. Act 1 (the guru reel → freeze → editor → drag back → deleted scene 1) as approved in trial 1; act 2: the playhead rewinds through the same night (scenes 2–4, one actor, one bedroom), the origin is the same reel on his phone (he taps «تابِعْ توصياتي»), freeze, «نفسُ الليلة… بقرارٍ مختلف.», back in the editor the red clips are selected and deleted, lime clips drop in, play: the same hand at 22:15 sets SL/TP in the real app, fast-forward to 03:12: asleep, the real take-profit notification; end card. Read by scenes/deleted.ts and analysis/mix.py.",
+ "D": 35.2,
+ "music": {
+  "id": 301,
+  "src0": 11.393,
+  "beat": 0.774
+ },
+ "reel": [
+  {
+   "clip": "selfie",
+   "a": 0.0,
+   "b": 0.774,
+   "src": 0.3
+  },
+  {
+   "clip": "conv",
+   "a": 0.774,
+   "b": 1.548,
+   "src": 1.4
+  },
+  {
+   "clip": "yacht",
+   "a": 1.548,
+   "b": 2.322,
+   "src": 2.4
+  },
+  {
+   "clip": "party",
+   "a": 2.322,
+   "b": 3.096,
+   "src": 0.7
+  },
+  {
+   "clip": "selfie",
+   "a": 3.096,
+   "b": 3.87,
+   "src": 2.3
+  }
+ ],
+ "freeze": 3.87,
+ "glitch": [
+  3.87,
+  4.2
+ ],
+ "fall": {
+  "t0": 4.2,
+  "g": 16000,
+  "floor": 1904,
+  "e": 0.3
+ },
+ "nle": [
+  5.0,
+  5.8
+ ],
+ "press": 5.9,
+ "scrub": [
+  6.0,
+  7.15
+ ],
+ "snap": 7.15,
+ "eye": 7.32,
+ "expand": [
+  7.45,
+  8.1
+ ],
+ "deleted": [
+  {
+   "id": "night",
+   "a": -5.6,
+   "b": -1.6,
+   "src": 1.2,
+   "clock": "03:12",
+   "label": "المشهد المحذوف ١"
+  }
+ ],
+ "more": [
+  [
+   -9.9,
+   -6.3
+  ],
+  [
+   -13.6,
+   -10.5
+  ],
+  [
+   -17.8,
+   -14.3
+  ]
+ ],
+ "notif": 8.55,
+ "fade": [
+  34.6,
+  35.2
+ ],
+ "act2": {
+  "scenes": [
+   {
+    "key": "s1",
+    "id": "night",
+    "t0": 7.44,
+    "t1": 9.9,
+    "src": 1.2,
+    "fx": 0.47,
+    "fy": 0.6,
+    "push": [
+     1.32,
+     1.37
+    ],
+    "clock": "03:12",
+    "part": "فجرًا",
+    "label": "المشهد المحذوف ١",
+    "a": -5.6,
+    "b": -1.6
+   },
+   {
+    "key": "s2",
+    "id": "s2",
+    "t0": 10.45,
+    "t1": 12.75,
+    "src": 3.0,
+    "fx": 0.33,
+    "fy": 0.5,
+    "push": [
+     1.04,
+     1.1
+    ],
+    "clock": "01:04",
+    "part": "ليلًا",
+    "label": "المشهد المحذوف ٢",
+    "line": "دخلتَ *بلا وقفِ خسارة.*",
+    "a": -9.9,
+    "b": -6.3
+   },
+   {
+    "key": "s3",
+    "id": "s3",
+    "t0": 13.3,
+    "t1": 15.6,
+    "src": 1.3,
+    "fx": 0.52,
+    "fy": 0.5,
+    "push": [
+     1.04,
+     1.1
+    ],
+    "clock": "23:40",
+    "part": "ليلًا",
+    "label": "المشهد المحذوف ٣",
+    "line": "*ضاعفتَ الصفقةَ* لتعوّض.",
+    "a": -13.6,
+    "b": -10.5
+   },
+   {
+    "key": "s4",
+    "id": "s4",
+    "t0": 16.15,
+    "t1": 17.05,
+    "src": 2.6,
+    "fx": 0.44,
+    "fy": 0.52,
+    "push": [
+     1.12,
+     1.2
+    ],
+    "clock": "22:15",
+    "part": "مساءً",
+    "label": "المشهد المحذوف ٤",
+    "line": "وصدّقتَ *ريلًا.*",
+    "a": -17.8,
+    "b": -14.3
+   },
+   {
+    "key": "bad",
+    "id": "pov",
+    "t0": 17.05,
+    "t1": 18.45,
+    "src": 0.1,
+    "fx": 0.5,
+    "fy": 0.5,
+    "push": [
+     1.0,
+     1.03
+    ],
+    "clock": "22:15",
+    "part": "مساءً",
+    "label": "المشهد المحذوف ٤",
+    "line": "وصدّقتَ *ريلًا.*",
+    "a": -17.8,
+    "b": -14.3,
+    "screen": "reel"
+   },
+   {
+    "key": "good",
+    "id": "pov",
+    "t0": 23.0,
+    "t1": 26.4,
+    "src": 2.2,
+    "fx": 0.5,
+    "fy": 0.5,
+    "push": [
+     1.0,
+     1.04
+    ],
+    "clock": "22:15",
+    "part": "مساءً",
+    "label": "النسخة المعدّلة",
+    "line": "حدّدتَ *خسارتَك…* و*هدفَك.*",
+    "a": -17.8,
+    "b": -14.3,
+    "screen": "app",
+    "good": true
+   },
+   {
+    "key": "sleep",
+    "id": "sleep",
+    "t0": 26.95,
+    "t1": 31.1,
+    "src": 37.4,
+    "fx": 0.5,
+    "fy": 0.42,
+    "push": [
+     1.04,
+     1.12
+    ],
+    "clock": "03:12",
+    "part": "فجرًا",
+    "label": "النسخة المعدّلة",
+    "line": "وأنتَ *نائم.*",
+    "a": -5.6,
+    "b": -1.6,
+    "good": true
+   }
+  ],
+  "jumps": [
+   [
+    9.9,
+    10.45
+   ],
+   [
+    12.75,
+    13.3
+   ],
+   [
+    15.6,
+    16.15
+   ]
+  ],
+  "ff": [
+   26.4,
+   26.95
+  ],
+  "reel0": 2.4,
+  "tapSrc": 1.15,
+  "freezeSrc": 1.5,
+  "freeze": 18.45,
+  "glitch": [
+   18.45,
+   18.75
+  ],
+  "say": [
+   [
+    18.95,
+    "نفسُ الليلة…"
+   ],
+   [
+    19.6,
+    "بقرارٍ *مختلف.*"
+   ]
+  ],
+  "edit": {
+   "in": [
+    20.9,
+    21.5
+   ],
+   "marquee": [
+    21.6,
+    22.1
+   ],
+   "del": 22.2,
+   "drop": [
+    22.55,
+    22.95
+   ],
+   "play": 23.0,
+   "out": [
+    23.0,
+    23.45
+   ]
+  },
+  "lime": [
+   [
+    -17.8,
+    -14.3,
+    "خطّة"
+   ],
+   [
+    -14.0,
+    -5.9,
+    "نوم"
+   ],
+   [
+    -5.6,
+    -1.6,
+    "الهدف"
+   ]
+  ],
+  "press": 24.45,
+  "swap": 24.6,
+  "notif": 27.45,
+  "end": {
+   "t0": 31.1,
+   "l1": 31.3,
+   "l2": 32.3,
+   "logo": 33.9,
+   "url": 34.25
+  },
+  "music": {
+   "id": 587,
+   "at": 23.0,
+   "src0": 27.1,
+   "bloom": 27.45,
+   "hit": 33.9
+  },
+  "en": {
+   "scenes": {
+    "s1": {
+     "clock": "03:12",
+     "part": "AM",
+     "label": "DELETED SCENE 1"
+    },
+    "s2": {
+     "clock": "01:04",
+     "part": "AM",
+     "label": "DELETED SCENE 2",
+     "line": "You went in\n*with no stop loss.*"
+    },
+    "s3": {
+     "clock": "11:40",
+     "part": "PM",
+     "label": "DELETED SCENE 3",
+     "line": "You *doubled the trade*\nto win it back."
+    },
+    "s4": {
+     "clock": "10:15",
+     "part": "PM",
+     "label": "DELETED SCENE 4",
+     "line": "And you *believed a reel.*"
+    },
+    "bad": {
+     "clock": "10:15",
+     "part": "PM",
+     "label": "DELETED SCENE 4",
+     "line": "And you *believed a reel.*"
+    },
+    "good": {
+     "clock": "10:15",
+     "part": "PM",
+     "label": "EDITED VERSION",
+     "line": "You set your *stop…*\nand your *target.*"
+    },
+    "sleep": {
+     "clock": "03:12",
+     "part": "AM",
+     "label": "EDITED VERSION",
+     "line": "While you *slept.*"
+    }
+   },
+   "say": [
+    "Same night…",
+    "A *different* call."
+   ],
+   "lime": [
+    "Plan",
+    "Sleep",
+    "Target"
+   ]
+  }
+ }
+}

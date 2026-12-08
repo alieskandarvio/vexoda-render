@@ -23,7 +23,34 @@ const TXT = '#F3F1EC', TXT2 = '#B9B6AE', LIME = '#92C720', RED = '#E5484D', RED2
 const AR_F = (wt: number) => `CairoV@${wt}`;
 /** Mixed Arabic + Latin/digits in one run: Artegra for the Latin and the digits, Cairo for the Arabic (per-glyph fallback). */
 const MIX_F = (size: number) => `400 ${size}px "Artegra-500", "CairoV"`;
-const LANG = 'ar';
+const LANG = 'ar' as 'ar' | 'en';                         // «deleted-en» = this file with 'en' (tools/bundle.sh)
+const EN = LANG === 'en';
+/** The text face: Cairo for Arabic, Artegra for English (the brand's two). */
+const TF = (wt: number) => (EN ? `Artegra-${Math.round(clamp(wt, 300, 900) / 100) * 100}` : `CairoV@${wt}`);
+const DIR: CanvasDirection = EN ? 'ltr' : 'rtl';
+/** Mirror an x across the frame (an English interface is the Arabic one flipped) and its text alignment. */
+const MX = (x: number, w = W) => (EN ? w - x : x);
+const AL = (a: CanvasTextAlign): CanvasTextAlign => (EN ? (a === 'right' ? 'left' : a === 'left' ? 'right' : a) : a);
+/** Every on-screen string of the film that is not in plan.json. */
+const TX = EN ? {
+  reels: 'Reels', follow: 'Follow', bio: 'Guaranteed daily signals… link in bio', audio: 'Original audio',
+  cap1: ['I', 'made', '$10,000', 'in', 'one', 'day'], cap1At: [0.06, 0.14, 0.24, 0.42, 0.52, 0.62], cap1Rows: [[0, 1, 2], [3, 4, 5]],
+  cap2: ['Follow', 'my', 'signals'], cap2At: [0.04, 0.2, 0.34],
+  project: 'Project: final_reel', you: 'You', reel: 'Reel', sound: 'Audio', deleted: 'DELETED', hidden: 'Track hidden',
+  stick: 'Follow my signals', stickDone: 'Following', phoneTime: '10:15',
+  mcT: 'Margin call', mcB: 'All your positions were closed. Balance: $0.00', mcAt: '3:12 AM',
+  tpT: 'Take profit hit', tpB: ['Your buy XAUUSD trade (0.05 lots) on your live account', 'closed at take profit (4,167.80). Result: +54.15 USD.'], now: 'now',
+  del: 'Delete', space: 'Space', end1: 'We don’t sell you a dream…', end2: 'We give you *a plan.*',
+} : {
+  reels: 'ريلز', follow: 'متابعة', bio: 'توصيات يومية مضمونة… الرابط في البايو', audio: 'الصوت الأصلي',
+  cap1: ['ربحتُ', '10,000$', 'في', 'يومٍ', 'واحد'], cap1At: [0.06, 0.2, 0.42, 0.52, 0.62], cap1Rows: [[0, 1], [2, 3, 4]],
+  cap2: ['تابِعْ', 'توصياتي'], cap2At: [0.04, 0.3],
+  project: 'المشروع: الريل_النهائي', you: 'أنت', reel: 'الريل', sound: 'الصوت', deleted: 'محذوف', hidden: 'المسار مخفي',
+  stick: 'تابِعْ توصياتي', stickDone: 'تمّت المتابعة', phoneTime: '22:15',
+  mcT: 'تنبيه الهامش', mcB: 'أُغلقت جميع صفقاتك. الرصيد: 0.00$', mcAt: '03:12',
+  tpT: 'تحقق جني الأرباح', tpB: [] as string[], now: 'الآن',
+  del: 'حذف', space: 'مسافة', end1: 'نحن لا نبيعك حلمًا…', end2: 'نعطيك *خطّة.*',
+};
 const SCR_W = 1170, SCR_H = 2647;                           // the phone's screen canvas (the tracked quad's aspect ≈ 0.442)
 const NUM_F = (wt: number) => `Artegra-${Math.round(clamp(wt, 300, 900) / 100) * 100}`;
 const h01 = (n: number) => { const s = Math.sin(n * 127.1 + 311.7) * 43758.5453; return s - Math.floor(s); };
@@ -72,6 +99,12 @@ export default class Deleted extends Scene {
   override async init() {
     this.P = await (await fetch('data/plan.json')).json();
     this.A = this.P.act2;
+    const en = (this.A as any).en;
+    if (EN && en) {
+      for (const sc of this.A.scenes) Object.assign(sc, en.scenes[sc.key] ?? {});
+      this.A.say.forEach((x, i) => { x[1] = en.say[i]; });
+      this.A.lime.forEach((x, i) => { x[2] = en.lime[i]; });
+    }
     this.logo = await loadLogo();
     for (const n of ['edit', 'tp']) this.imgs[n] = await createImageBitmap(await (await fetch(`img/cap/${LANG}/${n}.jpg`)).blob());
     for (const cv of [this.scrReel, this.scrApp]) { cv.width = SCR_W; cv.height = SCR_H; }
@@ -232,51 +265,50 @@ export default class Deleted extends Scene {
     }
     // header: «ريلز» + camera (generic)
     this.el(c, t, 0, 92, 0.10, 60, (y) => {
-      c.font = font(AR_F(800), 44); c.fillStyle = TXT; c.textAlign = 'right'; c.textBaseline = 'middle'; c.direction = 'rtl';
-      c.fillText('ريلز', W - 56 + jit(1), y);
-      this.camIcon(c, 64 + jit(2), y, 1);
+      c.font = font(TF(800), 44); c.fillStyle = TXT; c.textAlign = AL('right'); c.textBaseline = 'middle'; c.direction = DIR;
+      c.fillText(TX.reels, MX(W - 56) + jit(1), y);
+      this.camIcon(c, MX(64) + jit(2), y, 1);
     });
     // the action column (left in an Arabic interface): heart + count, comment + count, send, more
     const likes = Math.round(1180 + 46 * Math.min(t, fr) * 9.5);
     const cols: [number, (y: number) => void, number][] = [
-      [1120, (y) => { this.heart(c, 76 + jit(3), y, 1.05, t > 1.0); this.count(c, `${(likes / 1000).toFixed(1)}K`.replace('.0K', 'K'), 76 + jit(4), y + 62); }, 0.02],
-      [1290, (y) => { this.bubble(c, 76 + jit(5), y, 1); this.count(c, '8,412', 76 + jit(6), y + 62); }, 0.06],
-      [1450, (y) => { this.send(c, 76 + jit(7), y, 1); this.count(c, '2,960', 76 + jit(8), y + 62); }, 0.0],
-      [1590, (y) => { this.dots(c, 76 + jit(9), y); }, 0.09],
+      [1120, (y) => { this.heart(c, MX(76) + jit(3), y, 1.05, t > 1.0); this.count(c, `${(likes / 1000).toFixed(1)}K`.replace('.0K', 'K'), MX(76) + jit(4), y + 62); }, 0.02],
+      [1290, (y) => { this.bubble(c, MX(76) + jit(5), y, 1); this.count(c, '8,412', MX(76) + jit(6), y + 62); }, 0.06],
+      [1450, (y) => { this.send(c, MX(76) + jit(7), y, 1); this.count(c, '2,960', MX(76) + jit(8), y + 62); }, 0.0],
+      [1590, (y) => { this.dots(c, MX(76) + jit(9), y); }, 0.09],
     ];
     for (const [y0, fn, dl] of cols) this.el(c, t, 0, y0, dl, 90, fn);
     // the account row (right): avatar, handle, follow
     this.el(c, t, 0, 1660, 0.04, 70, (y) => {
-      const ax = W - 92 + jit(10);
+      const ax = MX(W - 92) + jit(10), sg = EN ? -1 : 1;     // sg: the row runs toward the frame's middle
       c.save(); c.beginPath(); c.arc(ax, y, 34, 0, Math.PI * 2);
       const g = c.createLinearGradient(ax - 34, y - 34, ax + 34, y + 34); g.addColorStop(0, '#F5B041'); g.addColorStop(1, '#E0457B');
       c.strokeStyle = g; c.lineWidth = 5; c.stroke();
       c.beginPath(); c.arc(ax, y, 27, 0, Math.PI * 2); c.fillStyle = '#3A3530'; c.fill();
       c.beginPath(); c.arc(ax, y - 6, 10, 0, Math.PI * 2); c.fillStyle = '#C9B8A6'; c.fill();
       c.beginPath(); c.ellipse(ax, y + 18, 17, 11, 0, Math.PI, 0); c.fill(); c.restore();
-      c.font = font(NUM_F(600), 30); c.fillStyle = TXT; c.textAlign = 'right'; c.textBaseline = 'middle'; c.direction = 'ltr';
-      c.fillText('quick.profit.vip', ax - 54, y);
+      c.font = font(NUM_F(600), 30); c.fillStyle = TXT; c.textAlign = AL('right'); c.textBaseline = 'middle'; c.direction = 'ltr';
+      c.fillText('quick.profit.vip', ax - sg * 54, y);
       const hw = c.measureText('quick.profit.vip').width;
-      this.verified(c, ax - 54 - hw - 22, y);
-      const bx = ax - 54 - hw - 70;
-      c.font = font(AR_F(700), 28); c.direction = 'rtl'; const fw = c.measureText('متابعة').width + 36;
-      c.strokeStyle = 'rgba(243,241,236,0.85)'; c.lineWidth = 2.5; this.rr(c, bx - fw, y - 26, fw, 52, 12); c.stroke();
-      c.fillStyle = TXT; c.textAlign = 'center'; c.fillText('متابعة', bx - fw / 2, y + 1);
+      this.verified(c, ax - sg * (54 + hw + 22), y);
+      const bx = ax - sg * (54 + hw + 70);
+      c.font = font(TF(700), 28); c.direction = DIR; const fw = c.measureText(TX.follow).width + 36;
+      c.strokeStyle = 'rgba(243,241,236,0.85)'; c.lineWidth = 2.5; this.rr(c, EN ? bx : bx - fw, y - 26, fw, 52, 12); c.stroke();
+      c.fillStyle = TXT; c.textAlign = 'center'; c.fillText(TX.follow, bx - sg * fw / 2, y + 1);
     });
     this.el(c, t, 0, 1742, 0.07, 50, (y) => {
-      c.font = font(AR_F(500), 30); c.fillStyle = TXT; c.textAlign = 'right'; c.textBaseline = 'middle'; c.direction = 'rtl';
-      c.fillText('توصيات يومية مضمونة… الرابط في البايو', W - 56 + jit(11), y);
+      c.font = font(TF(500), 30); c.fillStyle = TXT; c.textAlign = AL('right'); c.textBaseline = 'middle'; c.direction = DIR;
+      c.fillText(TX.bio, MX(W - 56) + jit(11), y);
     });
     this.el(c, t, 0, 1808, 0.11, 40, (y) => {
-      c.font = font(AR_F(500), 26); c.fillStyle = TXT2; c.textAlign = 'right'; c.textBaseline = 'middle'; c.direction = 'rtl';
-      c.fillText('الصوت الأصلي', W - 96 + jit(12), y);
-      this.note(c, W - 70 + jit(12), y);
+      c.font = font(TF(500), 26); c.fillStyle = TXT2; c.textAlign = AL('right'); c.textBaseline = 'middle'; c.direction = DIR;
+      c.fillText(TX.audio, MX(W - 96) + jit(12), y);
+      this.note(c, MX(W - 70) + jit(12), y);
     });
     // the burned-in captions (the guru's hook): words pop on, white with a black outline
-    const cap1 = ['ربحتُ', '10,000$', 'في', 'يومٍ', 'واحد'], cap2 = ['تابِعْ', 'توصياتي'];
     const b = this.P.music.beat;
-    if (t < P.reel[4]!.a) this.popCaption(c, t, cap1, [0.06, 0.2, 0.42, 0.52, 0.62], 860, 0.03, b);
-    else if (!phone) this.popCaption(c, t, cap2, [P.reel[4]!.a + 0.04, P.reel[4]!.a + 0.3], 880, 0.0, b);
+    if (t < P.reel[4]!.a) this.popCaption(c, t, TX.cap1, TX.cap1At, 860, 0.03, b, TX.cap1Rows);
+    else if (!phone) this.popCaption(c, t, TX.cap2, TX.cap2At.map((x) => P.reel[4]!.a + x), 880, 0.0, b);
   }
   /** One interface element: draw(y) at its rest y, or falling from it after the freeze. */
   el(c: CanvasRenderingContext2D, t: number, _x: number, y0: number, delay: number, h: number, draw: (y: number) => void) {
@@ -287,27 +319,27 @@ export default class Deleted extends Scene {
     draw(y0 + f.dy);
     c.restore();
   }
-  popCaption(c: CanvasRenderingContext2D, t: number, words: string[], at: number[], y0: number, delay: number, _b: number) {
+  popCaption(c: CanvasRenderingContext2D, t: number, words: string[], at: number[], y0: number, delay: number, _b: number, rows2?: number[][]) {
     const f = this.fall(t, y0, delay, 120);
     if (!f.on) return;
     const size = 78;
-    const ws = words.map((w) => { const num = /\d/.test(w); c.font = font(num ? NUM_F(900) : AR_F(900), num ? size * 0.86 : size); return c.measureText(w).width; });
+    const ws = words.map((w) => { const num = /\d/.test(w); c.font = font(num ? NUM_F(900) : TF(900), num && !EN ? size * 0.86 : size); return c.measureText(w).width; });
     const sp = size * 0.3, tot = ws.reduce((a, x) => a + x, 0) + sp * (ws.length - 1);
     // two rows when wider than the frame's safe width
-    const rows: number[][] = tot > W - 200 ? [[0, 1], [2, 3, 4].filter((i) => i < words.length)] : [words.map((_, i) => i)];
+    const rows: number[][] = tot > W - 200 && rows2 ? rows2 : [words.map((_, i) => i)];
     c.save();
     const px = W / 2; c.translate(px, y0); c.rotate(f.rot * 0.35); c.translate(-px, -y0);
     rows.forEach((row, ri) => {
       const rw = row.reduce((a, i) => a + ws[i]!, 0) + sp * (row.length - 1);
-      let x = W / 2 + rw / 2;                               // right to left
+      let x = W / 2 + rw / 2;                               // right to left (English: mirrored below)
       const y = y0 + f.dy + (ri - (rows.length - 1) / 2) * size * 1.18;
       for (const i of row) {
         x -= ws[i]!;
         const k = prog(t, at[i]!, at[i]! + 0.12);
         if (k > 0) {
           const sc = 0.6 + 0.4 * ease.outBack(k, 2.6), w = words[i]!, num = /\d/.test(w);
-          c.save(); c.translate(x + ws[i]! / 2, y); c.scale(sc, sc);
-          c.font = font(num ? NUM_F(900) : AR_F(900), num ? size * 0.86 : size); c.textAlign = 'center'; c.textBaseline = 'middle'; c.direction = num ? 'ltr' : 'rtl';
+          c.save(); c.translate(MX(x + ws[i]! / 2), y); c.scale(sc, sc);
+          c.font = font(num ? NUM_F(900) : TF(900), num && !EN ? size * 0.86 : size); c.textAlign = 'center'; c.textBaseline = 'middle'; c.direction = num ? 'ltr' : DIR;
           c.lineJoin = 'round'; c.lineWidth = 14; c.strokeStyle = 'rgba(0,0,0,0.92)'; c.strokeText(w, 0, 4);
           c.fillStyle = num ? '#FFD84A' : '#FFFFFF'; c.fillText(w, 0, 4);
           c.restore();
@@ -369,9 +401,9 @@ export default class Deleted extends Scene {
     // app chrome: the project bar and the monitor's bay
     c.fillStyle = '#0C0D0F'; c.fillRect(0, 0, W, H);
     c.fillStyle = '#131417'; this.rr(c, 24, 70, W - 48, 1060, 18); c.fill();
-    c.font = font(AR_F(600), 26); c.fillStyle = '#7D8088'; c.textAlign = 'right'; c.textBaseline = 'middle'; c.direction = 'rtl';
-    c.fillText('المشروع: الريل_النهائي', W - 52, 104);
-    c.textAlign = 'left'; c.direction = 'ltr'; c.font = font(NUM_F(500), 20); c.fillStyle = '#5E616A'; c.fillText('1080 × 1920  ·  30', 52, 104);
+    c.font = font(TF(600), 26); c.fillStyle = '#7D8088'; c.textAlign = AL('right'); c.textBaseline = 'middle'; c.direction = DIR;
+    c.fillText(TX.project, MX(W - 52), 104);
+    c.textAlign = AL('left'); c.direction = 'ltr'; c.font = font(NUM_F(500), 20); c.fillStyle = '#5E616A'; c.fillText('1080 × 1920  ·  30', MX(52), 104);
     c.restore();
     // the timeline panel slides up after the monitor has started to shrink
     if (kp <= 0) return;
@@ -382,16 +414,16 @@ export default class Deleted extends Scene {
     // track rows and headers
     const eyeOn = ph === 2 || t >= P.eye;
     const rows: [readonly [number, number], string, string, string][] = [
-      [TRK.v2, 'V2', 'أنت', lime ? '#161B12' : eyeOn ? '#1E1416' : '#16171A'],
-      [TRK.v1, 'V1', 'الريل', '#1A1B1F'],
-      [TRK.a1, 'A1', 'الصوت', '#17191B'],
+      [TRK.v2, 'V2', TX.you, lime ? '#161B12' : eyeOn ? '#1E1416' : '#16171A'],
+      [TRK.v1, 'V1', TX.reel, '#1A1B1F'],
+      [TRK.a1, 'A1', TX.sound, '#17191B'],
     ];
     for (const [[y0, y1], code, name, col] of rows) {
       c.fillStyle = col; c.fillRect(TX0 - 4, y0, TX1 - TX0 + 8, y1 - y0);
       c.fillStyle = '#1D1E23'; this.rr(c, TL.x0 + 12, y0, TX0 - TL.x0 - 24, y1 - y0, 8); c.fill();
       c.font = font(NUM_F(700), 22); c.fillStyle = '#8A8D96'; c.textAlign = 'left'; c.textBaseline = 'middle'; c.direction = 'ltr';
       c.fillText(code, TL.x0 + 28, y0 + 26);
-      c.font = font(AR_F(700), 28); c.fillStyle = code === 'V2' ? (lime ? LIME : eyeOn ? RED2 : '#9A9DA6') : '#C9CBD1'; c.textAlign = 'right'; c.direction = 'rtl';
+      c.font = font(TF(700), 28); c.fillStyle = code === 'V2' ? (lime ? LIME : eyeOn ? RED2 : '#9A9DA6') : '#C9CBD1'; c.textAlign = 'right'; c.direction = DIR;
       c.fillText(name, TX0 - 30, y0 + (y1 - y0) / 2 + 2);
       if (code === 'V2') this.eye(c, TL.x0 + 44, y1 - 30, eyeOn, ph === 2 ? prog(t, E.drop[0], E.drop[0] + 0.18) : prog(t, P.eye, P.eye + 0.18), lime);
     }
@@ -450,8 +482,8 @@ export default class Deleted extends Scene {
       c.save(); c.globalAlpha *= al;
       c.fillStyle = first && eyeOn ? 'rgba(229,72,77,0.22)' : 'rgba(229,72,77,0.16)'; this.rr(c, x0 + 1.5, TRK.v2[0] + 4, x1 - x0 - 3, TRK.v2[1] - TRK.v2[0] - 8, 6); c.fill();
       c.strokeStyle = RED; c.lineWidth = hot || (first && eyeOn) ? 3 : 2; c.stroke();
-      c.font = font(AR_F(800), 24); c.fillStyle = RED2; c.textAlign = 'right'; c.textBaseline = 'top'; c.direction = 'rtl';
-      if (x1 - x0 > 90) c.fillText('محذوف', x1 - 14, TRK.v2[0] + 14);
+      c.font = font(TF(800), EN ? 19 : 24); c.fillStyle = RED2; c.textAlign = 'right'; c.textBaseline = 'top'; c.direction = DIR;
+      if (x1 - x0 > 90) c.fillText(TX.deleted, x1 - 14, TRK.v2[0] + 14);
       if (clock && x1 - x0 > 90) { c.font = font(NUM_F(700), 20); c.textAlign = 'left'; c.direction = 'ltr'; c.fillStyle = 'rgba(255,190,192,0.9)'; c.textBaseline = 'bottom'; c.fillText(clock, x0 + 12, TRK.v2[1] - 14); }
       c.restore();
     }
@@ -546,12 +578,12 @@ export default class Deleted extends Scene {
   }
 
   // ---------------------------------------------------------------- the phone's screens
-  /** The status bar of an Arabic phone (mirrored: the time on the right ear, signal + battery on the left). */
+  /** The status bar: Arabic = mirrored (the time on the right ear, signal + battery on the left); English = the usual way round. */
   statusBar(c: CanvasRenderingContext2D, col: string) {
     c.save(); c.fillStyle = col; c.strokeStyle = col;
     c.font = font(NUM_F(600), 46); c.textAlign = 'center'; c.textBaseline = 'middle'; c.direction = 'ltr';
-    c.fillText('22:15', SCR_W * 0.865, 66);
-    const bx = SCR_W * 0.13;
+    c.fillText(TX.phoneTime, SCR_W * (EN ? 0.135 : 0.865), 66);
+    const bx = SCR_W * (EN ? 0.8 : 0.13);
     c.lineWidth = 3; this.rr(c, bx, 50, 64, 32, 9); c.stroke(); c.fillRect(bx + 5, 55, 44, 22); c.fillRect(bx + 66, 60, 5, 12);
     for (let i = 0; i < 4; i++) c.fillRect(bx - 72 + i * 13, 80 - (i + 1) * 7, 9, (i + 1) * 7);
     c.restore();
@@ -591,7 +623,7 @@ export default class Deleted extends Scene {
     c.shadowColor = 'rgba(0,0,0,0.35)'; c.shadowBlur = 34; c.shadowOffsetY = 10;
     c.fillStyle = done ? '#ECECEC' : '#FFFFFF'; this.rr(c, -w / 2, -h / 2, w, h, 34); c.fill();
     c.shadowColor = 'transparent';
-    const ix = w / 2 - 70;
+    const ix = EN ? -w / 2 + 70 : w / 2 - 70;
     if (done) { c.fillStyle = '#22B35E'; c.beginPath(); c.arc(ix, 0, 40, 0, Math.PI * 2); c.fill(); c.strokeStyle = '#FFFFFF'; c.lineWidth = 8; c.lineJoin = 'round'; c.lineCap = 'round'; c.beginPath(); c.moveTo(ix - 16, 1); c.lineTo(ix - 4, 13); c.lineTo(ix + 17, -11); c.stroke(); }
     else {
       const g = c.createLinearGradient(ix - 40, -40, ix + 40, 40); g.addColorStop(0, '#F5B041'); g.addColorStop(1, '#E0457B');
@@ -600,8 +632,8 @@ export default class Deleted extends Scene {
       c.fillStyle = '#FFFFFF'; c.beginPath(); c.moveTo(ix - 17, 12); c.quadraticCurveTo(ix - 14, 8, ix - 14, -2); c.quadraticCurveTo(ix - 14, -19, ix, -19); c.quadraticCurveTo(ix + 14, -19, ix + 14, -2); c.quadraticCurveTo(ix + 14, 8, ix + 17, 12); c.closePath(); c.fill();
       c.beginPath(); c.arc(ix, 17, 5, 0, Math.PI * 2); c.fill();
     }
-    c.font = font(AR_F(800), 48); c.fillStyle = '#121212'; c.textAlign = 'right'; c.textBaseline = 'middle'; c.direction = 'rtl';
-    c.fillText(done ? 'تمّت المتابعة' : 'تابِعْ توصياتي', ix - 64, 3);
+    c.font = font(TF(800), EN ? 42 : 48); c.fillStyle = '#121212'; c.textAlign = AL('right'); c.textBaseline = 'middle'; c.direction = DIR;
+    c.fillText(done ? TX.stickDone : TX.stick, ix + (EN ? 64 : -64), 3);
     c.restore();
   }
   /** The same hand, the new cut: the real app (guide captures): «تعديل الصفقة» with SL + TP → «حفظ التغييرات» → the chart with both lines. */
@@ -696,8 +728,8 @@ export default class Deleted extends Scene {
       if (kd <= 0) {
         c.fillStyle = sel ? 'rgba(229,72,77,0.3)' : 'rgba(229,72,77,0.22)'; this.rr(c, x0 + 1.5, y0, x1 - x0 - 3, hh, 6); c.fill();
         c.strokeStyle = sel ? '#FFFFFF' : RED; c.lineWidth = sel ? 3.5 : 3; c.stroke();
-        c.font = font(AR_F(800), 24); c.fillStyle = RED2; c.textAlign = 'right'; c.textBaseline = 'top'; c.direction = 'rtl';
-        if (x1 - x0 > 90) c.fillText('محذوف', x1 - 14, TRK.v2[0] + 14);
+        c.font = font(TF(800), EN ? 19 : 24); c.fillStyle = RED2; c.textAlign = 'right'; c.textBaseline = 'top'; c.direction = DIR;
+        if (x1 - x0 > 90) c.fillText(TX.deleted, x1 - 14, TRK.v2[0] + 14);
         c.font = font(NUM_F(700), 20); c.textAlign = 'left'; c.direction = 'ltr'; c.fillStyle = 'rgba(255,190,192,0.9)'; c.textBaseline = 'bottom';
         if (x1 - x0 > 90) c.fillText(s.clock, x0 + 12, TRK.v2[1] - 14);
       } else {
@@ -720,7 +752,7 @@ export default class Deleted extends Scene {
       const x0 = this.tx(a, t), x1 = this.tx(b, t);
       c.save(); c.globalAlpha *= clamp(d.k * 2); c.translate(0, d.dy);
       c.fillStyle = 'rgba(146,199,32,0.16)'; this.rr(c, x0 + 1.5, y0, x1 - x0 - 3, hh, 6); c.fill(); c.strokeStyle = LIME; c.lineWidth = 3; c.stroke();
-      c.font = font(AR_F(800), 24); c.fillStyle = '#B5E04A'; c.textAlign = 'right'; c.textBaseline = 'top'; c.direction = 'rtl';
+      c.font = font(TF(800), EN ? 21 : 24); c.fillStyle = '#B5E04A'; c.textAlign = 'right'; c.textBaseline = 'top'; c.direction = DIR;
       c.fillText(name, x1 - 14, TRK.v2[0] + 14);
       c.restore();
     });
@@ -743,7 +775,7 @@ export default class Deleted extends Scene {
     const sc = ease.outBack(k, 2.5) * (1 - 0.08 * Math.sin(Math.PI * prog(t, t0, t0 + 0.12)));
     const down = Math.sin(Math.PI * prog(t, t0, t0 + 0.16)) * 5;
     c.save(); c.globalAlpha = 1 - ko; c.translate(W - 150, 1010); c.scale(sc, sc);
-    c.font = font(AR_F(800), 32); c.direction = 'rtl';
+    c.font = font(TF(800), EN ? 28 : 32); c.direction = DIR;
     const w = c.measureText(label).width + 112, h = 86;
     c.fillStyle = '#1D1E22'; this.rr(c, -w / 2, -h / 2 + 7, w, h, 16); c.fill();
     c.fillStyle = '#34363C'; this.rr(c, -w / 2, -h / 2 + down, w, h, 16); c.fill(); c.strokeStyle = 'rgba(255,255,255,0.16)'; c.lineWidth = 2; c.stroke();
@@ -758,39 +790,53 @@ export default class Deleted extends Scene {
   }
 
   // ---------------------------------------------------------------- overlays
-  /** A line with *accent* spans, its words rising in one by one from t0 (right to left), centred on x. */
+  /** A line with *accent* spans, its words rising in one by one from t0 in reading order, centred on x.
+   *  «\n» breaks it into rows (stacked around y); a row wider than the safe width shrinks to fit. */
   line(c: CanvasRenderingContext2D, text: string, x: number, y: number, size: number, t: number, t0: number, accent: string, alpha = 1, wt = 800) {
     if (alpha <= 0 || t < t0) return;
+    const rowsTxt = text.split('\n');
     // words split on spaces; a word can hold accent and plain parts glued together («و*هدفَك.*»: و is plain, هدفك lime)
-    const words: { w: string; acc: boolean }[][] = [];
-    let glue = false;
-    text.split('*').forEach((p, i) => {
-      const acc = i % 2 === 1, bits = p.split(' ');
-      bits.forEach((w, j) => {
-        if (!w) { glue = false; return; }
-        if (j === 0 && glue && words.length) words[words.length - 1]!.push({ w, acc }); else words.push([{ w, acc }]);
-        glue = true;
+    let acc = false, wi = 0;
+    const rows = rowsTxt.map((rt) => {
+      const words: { w: string; acc: boolean }[][] = [];
+      let glue = false;
+      rt.split('*').forEach((p, i) => {
+        if (i > 0) acc = !acc;
+        p.split(' ').forEach((w, j) => {
+          if (!w) { glue = false; return; }
+          if (j === 0 && glue && words.length) words[words.length - 1]!.push({ w, acc }); else words.push([{ w, acc }]);
+          glue = true;
+        });
+        if (p.endsWith(' ')) glue = false;
       });
-      if (p.endsWith(' ')) glue = false;
+      return words;
     });
-    c.save(); c.font = font(AR_F(wt), size); c.direction = 'rtl'; c.textAlign = 'right'; c.textBaseline = 'middle';
-    const sp = size * 0.27, ws = words.map((o) => o.reduce((a, s) => a + c.measureText(s.w).width, 0));
-    let xr = x + (ws.reduce((a, b) => a + b, 0) + sp * (words.length - 1)) / 2;
+    c.save(); c.direction = DIR; c.textAlign = EN ? 'left' : 'right'; c.textBaseline = 'middle';
     c.shadowColor = 'rgba(0,0,0,0.6)'; c.shadowBlur = 22;
-    words.forEach((o, i) => {
-      const k = ease.outCubic(prog(t, t0 + i * 0.07, t0 + i * 0.07 + 0.34));
-      if (k > 0) {
-        c.globalAlpha = alpha * k;
-        let xs = xr;
-        for (const s of o) { c.fillStyle = s.acc ? accent : TXT; c.fillText(s.w, xs, y + (1 - k) * 20); xs -= c.measureText(s.w).width; }
-      }
-      xr -= ws[i]! + sp;
+    const lh = size * 1.22;
+    rows.forEach((words, ri) => {
+      c.font = font(TF(wt), size);
+      let sp = size * 0.27, ws = words.map((o) => o.reduce((a, s) => a + c.measureText(s.w).width, 0));
+      let tot = ws.reduce((a, b) => a + b, 0) + sp * (words.length - 1), fs = size;
+      if (tot > W - 120) { fs = size * (W - 120) / tot; c.font = font(TF(wt), fs); sp = fs * 0.27; ws = words.map((o) => o.reduce((a, s) => a + c.measureText(s.w).width, 0)); tot = ws.reduce((a, b) => a + b, 0) + sp * (words.length - 1); }
+      const yr = y + (ri - (rows.length - 1) / 2) * lh;
+      let xc = EN ? x - tot / 2 : x + tot / 2;          // the reading edge: left for English, right for Arabic
+      words.forEach((o, i) => {
+        const n = wi + i, k = ease.outCubic(prog(t, t0 + n * 0.07, t0 + n * 0.07 + 0.34));
+        if (k > 0) {
+          c.globalAlpha = alpha * k;
+          let xs = xc;
+          for (const s of o) { c.fillStyle = s.acc ? accent : TXT; c.fillText(s.w, xs, yr + (1 - k) * 20); xs += (EN ? 1 : -1) * c.measureText(s.w).width; }
+        }
+        xc += (EN ? 1 : -1) * (ws[i]! + sp);
+      });
+      wi += words.length;
     });
     c.restore();
   }
   pill(c: CanvasRenderingContext2D, label: string, y: number, good: boolean, a: number, dy = 0) {
     if (a <= 0) return;
-    c.save(); c.globalAlpha *= a; c.font = font(AR_F(800), 30); c.direction = 'rtl';
+    c.save(); c.globalAlpha *= a; c.font = font(TF(800), EN ? 26 : 30); c.direction = DIR; if (EN) (c as any).letterSpacing = '3px';
     const lw = c.measureText(label).width + 46;
     c.fillStyle = good ? 'rgba(146,199,32,0.16)' : 'rgba(229,72,77,0.16)'; this.rr(c, W / 2 - lw / 2, y - 29 + dy, lw, 58, 29); c.fill();
     c.strokeStyle = good ? LIME : RED; c.lineWidth = 2; c.stroke();
@@ -803,54 +849,57 @@ export default class Deleted extends Scene {
     const y = 1560 + yOff;
     c.save(); c.globalAlpha *= a;
     c.font = font(NUM_F(800), 150); c.textBaseline = 'middle'; c.direction = 'ltr'; c.textAlign = 'center';
-    const dw = Math.max(...'0123456789'.split('').map((d) => c.measureText(d).width)), colW = c.measureText(':').width;
-    const widths = [dw, dw, colW, dw, dw], tot = widths.reduce((p, q) => p + q, 0), x0 = W / 2 + 70 - tot / 2;
+    // each column as wide as its own digit (a narrow «1» leaves no gap); a rolling column eases between its two digits' widths
+    const dW = (ch: string) => c.measureText(ch).width + 10, colW = c.measureText(':').width + 6;
+    const kc = [0, 1, 2, 3, 4].map((i) => ease.inOutCubic(prog(u, 0.12 + (4 - i) * 0.07, 0.5 + (4 - i) * 0.07)));
+    const widths = [0, 1, 2, 3, 4].map((i) => (i === 2 ? colW : lerp(dW(from[i]!), dW(to[i]!), kc[i]!)));
+    const tot = widths.reduce((p, q) => p + q, 0), x0 = W / 2 + (EN ? -60 : 70) - tot / 2;
     let x = x0;
     for (let i = 0; i < 5; i++) {
       const cw = widths[i]!, fc = from[i]!, tc = to[i]!, cx = x + cw / 2;
       c.fillStyle = TXT;
       if (fc === tc) c.fillText(fc, cx, y);
       else {
-        const k = ease.inOutCubic(prog(u, 0.12 + (4 - i) * 0.07, 0.5 + (4 - i) * 0.07));
+        const k = kc[i]!;
         const sh = 175 * k * dir;
-        c.save(); c.beginPath(); c.rect(x - 6, y - 92, cw + 12, 184); c.clip();
+        c.save(); c.beginPath(); c.rect(x - 30, y - 92, cw + 60, 184); c.clip();
         c.fillText(fc, cx, y + sh); c.fillText(tc, cx, y + sh - 175 * dir);
         c.restore();
       }
       x += cw;
     }
-    c.font = font(AR_F(800), 64); c.direction = 'rtl'; c.textAlign = 'right'; c.fillStyle = TXT2;
-    const kp = pf === pt ? 1 : prog(u, 0.35, 0.65);
-    if (kp < 1) { c.save(); c.globalAlpha *= 1 - kp; c.fillText(pf, x0 - 26, y + 8); c.restore(); }
-    if (kp > 0) { c.save(); c.globalAlpha *= kp; c.fillText(pt, x0 - 26, y + 8); c.restore(); }
+    c.font = font(TF(800), EN ? 58 : 64); c.direction = DIR; c.textAlign = AL('right'); c.fillStyle = TXT2;
+    const kp = pf === pt ? 1 : prog(u, 0.35, 0.65), px = EN ? x0 + tot + 26 : x0 - 26;
+    if (kp < 1) { c.save(); c.globalAlpha *= 1 - kp; c.fillText(pf, px, y + 8); c.restore(); }
+    if (kp > 0) { c.save(); c.globalAlpha *= kp; c.fillText(pt, px, y + 8); c.restore(); }
     c.restore();
   }
   /** A notification banner: 'bad' = a generic broker app (the margin call), 'good' = VEXODA's real take-profit notification. */
   banner(c: CanvasRenderingContext2D, y: number, kind: 'bad' | 'good') {
-    const bh = kind === 'good' ? 210 : 168;
+    const bh = kind === 'good' ? 210 : EN ? 176 : 168;
     c.save(); c.shadowColor = 'rgba(0,0,0,0.45)'; c.shadowBlur = 40; c.shadowOffsetY = 12;
     c.fillStyle = 'rgba(32,32,36,0.93)'; this.rr(c, 48, y, W - 96, bh, 36); c.fill(); c.restore();
     c.save();
-    const ix = W - 48 - 36 - 76, iy = y + 30;
-    c.textBaseline = 'middle'; c.direction = 'rtl'; c.textAlign = 'right';
+    const ix = EN ? 48 + 36 : W - 48 - 36 - 76, iy = y + 30, tx = EN ? ix + 76 + 24 : ix - 24;
+    c.textBaseline = 'middle'; c.direction = DIR; c.textAlign = AL('right');
     if (kind === 'bad') {
       c.fillStyle = '#2C2D33'; this.rr(c, ix, iy, 76, 76, 18); c.fill();
       c.strokeStyle = RED2; c.lineWidth = 6; c.lineJoin = 'round'; c.beginPath(); c.moveTo(ix + 14, iy + 22); c.lineTo(ix + 34, iy + 38); c.lineTo(ix + 46, iy + 30); c.lineTo(ix + 62, iy + 56); c.stroke();
-      c.font = font(AR_F(800), 34); c.fillStyle = TXT; c.fillText('تنبيه الهامش', ix - 24, y + 52);
-      c.font = font(AR_F(500), 31); c.fillStyle = '#D6D3CC'; c.fillText('أُغلقت جميع صفقاتك. الرصيد: 0.00$', ix - 24, y + 112);
-      c.direction = 'ltr'; c.textAlign = 'left'; c.font = font(NUM_F(500), 22); c.fillStyle = '#8E8B85'; c.fillText('03:12', 84, y + 52);
+      c.font = font(TF(800), EN ? 30 : 34); c.fillStyle = TXT; c.fillText(TX.mcT, tx, y + 52);
+      c.font = font(TF(500), EN ? 25 : 31); c.fillStyle = '#D6D3CC'; c.fillText(TX.mcB, tx, y + 112);
+      c.direction = 'ltr'; c.textAlign = AL('left'); c.font = font(NUM_F(500), 22); c.fillStyle = '#8E8B85'; c.fillText(TX.mcAt, MX(84), y + 52);
     } else {
       // the app icon: ink square, the lime V of the lockup
       c.fillStyle = '#141414'; this.rr(c, ix, iy, 76, 76, 18); c.fill(); c.strokeStyle = 'rgba(255,255,255,0.1)'; c.lineWidth = 1.5; c.stroke();
       const L = this.logo, vx = L.vStrokes.flat(), vb = { x0: Math.min(...vx.map((p) => p.x)), x1: Math.max(...vx.map((p) => p.x)), y0: Math.min(...vx.map((p) => p.y)), y1: Math.max(...vx.map((p) => p.y)) };
       const s = 40 / (vb.y1 - vb.y0);
       c.save(); c.translate(ix + 38 - ((vb.x0 + vb.x1) / 2) * s, iy + 38 - ((vb.y0 + vb.y1) / 2) * s); drawLockup(c, L, L.W * s, { vOnly: true, vCol: LIME }); c.restore();
-      c.font = font(AR_F(800), 34); c.fillStyle = TXT; c.fillText('تحقق جني الأرباح', ix - 24, y + 50);
+      c.font = font(TF(800), EN ? 30 : 34); c.fillStyle = TXT; c.fillText(TX.tpT, tx, y + 50);
       const iso = (x: string) => `⁦${x}⁩`;
-      c.font = MIX_F(29); c.fillStyle = '#D6D3CC';
-      c.fillText(`أُغلقت صفقة شراء على ${iso('XAUUSD')} (${iso('0.05')} لوت)`, ix - 24, y + 106);
-      c.fillText(`عند جني الأرباح (${iso('4,167.80')}). النتيجة: ${iso('+54.15')} دولار`, ix - 24, y + 152);
-      c.direction = 'rtl'; c.textAlign = 'left'; c.font = font(AR_F(500), 24); c.fillStyle = '#8E8B85'; c.fillText('الآن', 84, y + 50);
+      c.font = EN ? font(NUM_F(500), 23) : MIX_F(29); c.fillStyle = '#D6D3CC';
+      const tb = EN ? TX.tpB : [`أُغلقت صفقة شراء على ${iso('XAUUSD')} (${iso('0.05')} لوت)`, `عند جني الأرباح (${iso('4,167.80')}). النتيجة: ${iso('+54.15')} دولار`];
+      c.fillText(tb[0]!, tx, y + 106); c.fillText(tb[1]!, tx, y + 152);
+      c.direction = DIR; c.textAlign = AL('left'); c.font = font(TF(500), EN ? 22 : 24); c.fillStyle = '#8E8B85'; c.fillText(TX.now, MX(84), y + 50);
     }
     c.restore();
   }
@@ -892,8 +941,9 @@ export default class Deleted extends Scene {
       if (k === 5) return [s.line, A.notif + 0.85, 1420, true];
       return [s.line, s.t0 + 0.3, 290, false];
     };
-    if (tr) { const [ln, l0, ly, gd] = lineOf(tr[2]); if (ln) this.line(c, ln, W / 2, ly, 58, t, l0, gd ? LIME : RED2, 1 - prog(u, 0, 0.25)); }
-    else { const [ln, l0, ly, gd] = lineOf(i); if (ln) this.line(c, ln, W / 2, ly, 58, t, l0, gd ? LIME : RED2); }
+    const ry = (ln: string, ly: number) => ly + (ln.includes('\n') ? (ly < 600 ? 1 : -1) * 35 : 0);   // two rows grow away from the pill / the clock
+    if (tr) { const [ln, l0, ly, gd] = lineOf(tr[2]); if (ln) this.line(c, ln, W / 2, ry(ln, ly), 58, t, l0, gd ? LIME : RED2, 1 - prog(u, 0, 0.25)); }
+    else { const [ln, l0, ly, gd] = lineOf(i); if (ln) this.line(c, ln, W / 2, ry(ln, ly), 58, t, l0, gd ? LIME : RED2); }
     // deleted scene 1's margin call: down from the top, up and away on the first rewind
     if (t >= P.notif && t < A.jumps[0]![0] + 0.35) {
       const kn = prog(t, P.notif, P.notif + 0.42), ko = ease.inCubic(prog(t, A.jumps[0]![0], A.jumps[0]![0] + 0.3));
@@ -947,8 +997,8 @@ export default class Deleted extends Scene {
   }
   endCard(c: CanvasRenderingContext2D, t: number) {
     const e = this.A.end, L = this.logo;
-    this.line(c, 'نحن لا نبيعك حلمًا…', W / 2, 790, 66, t, e.l1, LIME, 1, 700);
-    this.line(c, 'نعطيك *خطّة.*', W / 2, 915, 110, t, e.l2, LIME, 1, 900);
+    this.line(c, TX.end1, W / 2, 790, EN ? 56 : 66, t, e.l1, LIME, 1, 700);
+    this.line(c, TX.end2, W / 2, 915, EN ? 92 : 110, t, e.l2, LIME, 1, 900);
     const lw = 470, s = lw / L.W, lh = L.H * s;
     const fk = ease.outCubic(prog(t, e.logo, e.logo + 0.22));
     if (fk > 0) {
@@ -1015,8 +1065,8 @@ export default class Deleted extends Scene {
           const kh = prog(h, -0.05, -0.6);
           c.globalAlpha = kb * kh;
           c.save(); c.translate(W / 2, m.cy - 30); c.scale(2.2, 2.2); this.eye(c, 0, 0, false, 0); c.restore();
-          c.font = font(AR_F(700), 30); c.fillStyle = '#8D9098'; c.textAlign = 'center'; c.direction = 'rtl';
-          c.fillText('المسار مخفي', W / 2, m.cy + 30);
+          c.font = font(TF(700), EN ? 26 : 30); c.fillStyle = '#8D9098'; c.textAlign = 'center'; c.direction = DIR;
+          c.fillText(TX.hidden, W / 2, m.cy + 30);
         }
         c.restore();
       }
@@ -1063,8 +1113,8 @@ export default class Deleted extends Scene {
         c.restore();
       }
       this.nleOver(c, t, n.slide, n.kp, 2);
-      this.keycap(c, t, E.del, 'حذف', 'del');
-      this.keycap(c, t, E.play, 'مسافة', 'play');
+      this.keycap(c, t, E.del, TX.del, 'del');
+      this.keycap(c, t, E.play, TX.space, 'play');
     }
     if (t >= A.freeze && t < E.in[1]) {
       const kd = prog(t, A.freeze + 0.32, A.freeze + 0.55) * (1 - prog(t, E.in[0], E.in[0] + 0.3));

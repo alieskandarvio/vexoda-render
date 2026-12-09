@@ -1,2 +1,2 @@
 # <dir> <scale> <duration> <name>
-deleted-en 2 35.2 VEXODA-Deleted-EN
+xmas 2 11.808 VEXODA-Xmas-Trial-AR

@@ -1,13 +1,3 @@
-# xmas trial: re-run after loading only the clips each segment extracts
-xmas 0.0 0.984 2 6
-xmas 0.984 1.968 2 6
-xmas 1.968 2.952 2 6
-xmas 2.952 3.936 2 6
-xmas 3.936 4.92 2 6
-xmas 4.92 5.904 2 6
-xmas 5.904 6.888 2 6
-xmas 6.888 7.872 2 6
+# xmas trial: re-render the two drop segments (flame anchored at its real x)
 xmas 7.872 8.856 2 6
 xmas 8.856 9.84 2 6
-xmas 9.84 10.824 2 6
-xmas 10.824 11.808 2 6

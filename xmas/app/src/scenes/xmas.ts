@@ -273,7 +273,9 @@ export default class Xmas extends Scene {
         if (fA > 0.002) {
           const fs = k * lerp(1, 0.3, eW);
           g.save(); g.globalAlpha = fA; g.globalCompositeOperation = 'lighter';
-          g.translate(ax, em > 0 ? tipY : rTop); g.scale(fs, fs); g.translate(-q.flameC[0], -q.cupTop);
+          // the flame where it really burns (its own x, not the taper's axis), drifting onto the wick as the body forms
+          const fx = ax + (SX(q.flameC[0]) - rx) * (1 - em);
+          g.translate(fx, em > 0 ? tipY : rTop); g.scale(fs, fs); g.translate(-q.flameC[0], -q.cupTop);
           g.drawImage(this.flm[i]!, q.flame[0], q.flame[1], q.flame[2], q.flame[3]);
           g.restore(); glowUsed = true;
         }

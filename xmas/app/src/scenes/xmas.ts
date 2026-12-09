@@ -110,15 +110,17 @@ export default class Xmas extends Scene {
     this.cut = await (await fetch('img/xmas/cut.json')).json();
     const bmp = async (u: string) => createImageBitmap(await (await fetch(u)).blob());
     for (let i = 0; i < 3; i++) { this.wax.push(await bmp(`img/xmas/wax${i}.png`)); this.flm.push(await bmp(`img/xmas/flame${i}.png`)); }
-    for (const id of ['flame', 'orn', 'ball', 'gift', 'light', 'heroA', 'heroB']) this.C[id] = await getClip(id);
+    // a render job extracts only the clips its time range uses (footage/fetch.py): load what is there
+    for (const id of ['flame', 'orn', 'ball', 'gift', 'light', 'heroA', 'heroB']) { try { this.C[id] = await getClip(id); } catch { /* not in this segment */ } }
     // shots: clip, film time of the source in-point, source in-point, speed
-    this.S.flame = new Shot(this.C.flame!, 0, 4.2, 1);
-    this.S.orn = new Shot(this.C.orn!, B(4), 2.2, 1);
-    this.S.ball = new Shot(this.C.ball!, B(6), 2.0, 1);
-    this.S.gift = new Shot(this.C.gift!, B(8), 12.0, 1);
-    this.S.light = new Shot(this.C.light!, B(10), 2.5, 1);
-    this.S.heroA = new Shot(this.C.heroA!, B(12), 2.45, 1);           // the burning taper comes in and touches the middle wick
-    this.S.heroB = new Shot(this.C.heroB!, B(14), 10.18 - 2 * P, 1);   // all three lit; reaches src 10.18 (the cut-out frame) on the drop
+    const mk = (id: string, at: number, inPt: number) => { if (this.C[id]) this.S[id] = new Shot(this.C[id]!, at, inPt, 1); };
+    mk('flame', 0, 4.2);
+    mk('orn', B(4), 2.2);
+    mk('ball', B(6), 2.0);
+    mk('gift', B(8), 12.0);
+    mk('light', B(10), 2.5);
+    mk('heroA', B(12), 2.45);              // the burning taper comes in and touches the middle wick
+    mk('heroB', B(14), 10.18 - 2 * P);     // all three lit; reaches src 10.18 (the cut-out frame) on the drop
   }
 
   /** The shots on screen in [a, b] (video time) and the source times they need. */
@@ -129,7 +131,8 @@ export default class Xmas extends Scene {
     const need: Promise<void>[] = [];
     for (const [k, a, z] of this.windows()) {
       if (z < t0 - 0.05 || a > t1 + 0.05) continue;
-      const s = this.S[k]!;
+      const s = this.S[k];
+      if (!s) throw new Error(`clip ${k} needed at ${t0.toFixed(3)}–${t1.toFixed(3)} but not extracted`);
       need.push(k === 'heroB' ? s.need(clamp(t0, a, TD), clamp(t1, a, TD)) : s.need(clamp(t0, a, z), clamp(t1, a, z)));
     }
     await Promise.all(need);

@@ -1,3 +1,4 @@
+# xmas trial: re-run after loading only the clips each segment extracts
 xmas 0.0 0.984 2 6
 xmas 0.984 1.968 2 6
 xmas 1.968 2.952 2 6

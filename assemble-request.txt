@@ -1,2 +1,3 @@
 # <dir> <scale> <duration> <name>
+# re-assembled after the drop fix (flames at their real x)
 xmas 2 11.808 VEXODA-Xmas-Trial-AR

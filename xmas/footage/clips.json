@@ -1,0 +1,80 @@
+{
+ "_note": "Pexels clips (Pexels licence: free to use, no attribution required). final = the 4K file; dev = the local 360p preview (cache only). t0/dur = source window extracted (s); use = film seconds on screen.",
+ "flame": {
+  "pexels": 19382177,
+  "final": "19382177/19382177-uhd_2160_3840_25fps.mp4",
+  "dev": "19382177/19382177-sd.mp4",
+  "t0": 4.0,
+  "dur": 2.6,
+  "use": [
+   0,
+   1.97
+  ]
+ },
+ "orn": {
+  "pexels": 10602936,
+  "final": "10602936/10602936-uhd_2160_3840_30fps.mp4",
+  "dev": "10602936/10602936-sd.mp4",
+  "t0": 2.0,
+  "dur": 1.5,
+  "use": [
+   1.96,
+   2.96
+  ]
+ },
+ "ball": {
+  "pexels": 5722539,
+  "final": "5722539/5722539-uhd_2160_3840_24fps.mp4",
+  "dev": "5722539/5722539-sd.mp4",
+  "t0": 1.8,
+  "dur": 1.5,
+  "use": [
+   2.94,
+   3.94
+  ]
+ },
+ "gift": {
+  "pexels": 6275423,
+  "final": "6275423/6275423-uhd_2160_4096_30fps.mp4",
+  "dev": "6275423/6275423-sd.mp4",
+  "t0": 11.8,
+  "dur": 1.5,
+  "use": [
+   3.93,
+   4.93
+  ]
+ },
+ "light": {
+  "pexels": 6271148,
+  "final": "6271148/6271148-uhd_2160_4096_30fps.mp4",
+  "dev": "6271148/6271148-sd.mp4",
+  "t0": 2.3,
+  "dur": 1.5,
+  "use": [
+   4.91,
+   5.91
+  ]
+ },
+ "heroA": {
+  "pexels": 41159929,
+  "final": "41159929/17626406_2160_3840_50fps.mp4",
+  "dev": "41159929/41159929-sd.mp4",
+  "t0": 2.3,
+  "dur": 1.3,
+  "use": [
+   5.89,
+   6.9
+  ]
+ },
+ "heroB": {
+  "pexels": 41159929,
+  "final": "41159929/17626406_2160_3840_50fps.mp4",
+  "dev": "41159929/41159929-sd.mp4",
+  "t0": 9.1,
+  "dur": 1.2,
+  "use": [
+   6.88,
+   40
+  ]
+ }
+}

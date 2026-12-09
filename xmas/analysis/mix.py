@@ -63,6 +63,24 @@ put(TD + 2.25, 'whoosh_cine_fast', -18, 'peak')
 # 25 December marked
 put(TD + 3.25, 'ui_tick_1', -12, 'onset')
 put(TD + 3.25, 'bell_chime', -17, 'onset')
+# b24  the dive into 25 December
+T4, T5, T6 = B(24), B(36), B(48)
+put(T4 + P, 'whoosh_cine_fast', -15, 'peak')
+put(T4 + 0.9 * P, 'whoosh_soft_1', -14, 'peak')
+# b26–30  the 24 hours land, one every 0.082 s: a soft tick every second hour, the last one a touch louder
+for hr in range(0, 24, 2):
+    put(T4 + 2 * P + hr * (4 * P / 24), 'ui_tick_1', -24 + (4 if hr == 22 else 0), 'onset', fo=0.03)
+# b30  the close lands
+put(T4 + 6 * P, 'bell_chime', -18, 'onset')
+# b36  the phone in two hands
+put(T5, 'whoosh_soft_1', -13, 'peak')
+# the sleigh crosses the Home screen (app 3.4 s after launch = film T5 + 1.4) — its bells, low, panned with it
+put(T5 + 1.3, 'sleigh_bells', -19, 'raw', off=0.05, dur=4.4, fi=0.35, fo=1.4, pan=0.25)
+# b48  the opening's candle, out of the black
+put(T6, 'xmas_bell_hit', -12, 'onset', fo=1.8)
+put(T6 - 0.25, 'reverse_suck_1', -20, 'peak')
+# b52  the logo
+put(B(52), 'bell_chime', -16, 'onset')
 
 # ------------------------------------------------------------------ the mix
 bed = np.frombuffer(subprocess.check_output(['ffmpeg', '-v', 'error', '-i', f'{ROOT}/audio/bed.wav', '-f', 'f32le', '-ac', '2', '-ar', str(SR), '-']), np.float32).reshape(-1, 2)

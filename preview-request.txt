@@ -1,3 +1,23 @@
-# xmas trial: re-render the two drop segments (flame anchored at its real x)
-xmas 7.872 8.856 2 6
+# xmas full: from the drop on (grid ends moved) + beats 4–6 (25 Dec hourly · the phone · the closing candle)
 xmas 8.856 9.84 2 6
+xmas 9.84 10.824 2 6
+xmas 10.824 11.808 2 6
+xmas 11.808 12.792 2 6
+xmas 12.792 13.776 2 6
+xmas 13.776 14.76 2 6
+xmas 14.76 15.744 2 6
+xmas 15.744 16.728 2 6
+xmas 16.728 17.712 2 6
+xmas 17.712 18.696 2 6
+xmas 18.696 19.68 2 6
+xmas 19.68 20.664 2 6
+xmas 20.664 21.648 2 6
+xmas 21.648 22.632 2 6
+xmas 22.632 23.616 2 6
+xmas 23.616 24.6 2 6
+xmas 24.6 25.584 2 6
+xmas 25.584 26.568 2 6
+xmas 26.568 27.552 2 6
+xmas 27.552 28.536 2 6
+xmas 28.536 29.52 2 6
+xmas 29.52 30.3 2 6

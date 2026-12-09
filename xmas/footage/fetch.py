@@ -14,7 +14,10 @@ W = 540 if dev else 2160
 for cid, c in clips.items():
     u0, u1 = c['use']
     if u1 < A - 1 or u0 > Z + 1: continue
-    rel = c['dev' if dev else 'final']; mp4 = os.path.join(cache, ('dev-' if dev else '') + rel.replace('/', '_'))
+    if c.get('file'):                       # a local source (the app's own screen recording), shipped with the repo
+        mp4 = os.path.join(D, 'footage', c['file'])
+    else:
+        rel = c['dev' if dev else 'final']; mp4 = os.path.join(cache, ('dev-' if dev else '') + rel.replace('/', '_'))
     if not os.path.exists(mp4):
         req = urllib.request.Request('https://videos.pexels.com/video-files/' + rel, headers={'User-Agent': 'Mozilla/5.0'})
         with urllib.request.urlopen(req, timeout=600) as r, open(mp4 + '.part', 'wb') as f:
@@ -33,6 +36,8 @@ for cid, c in clips.items():
                     '-q:v', '2' if not dev else '4', '-start_number', '0', os.path.join(out, '%05d.jpg')], check=True)
     n = len([f for f in os.listdir(out) if f.endswith('.jpg')])
     from_w = subprocess.check_output(['ffprobe', '-v', 'error', '-show_entries', 'stream=width,height', '-of', 'csv=p=0', os.path.join(out, '00000.jpg')]).decode().strip().split(',')
+    if c.get('track'):                      # a tracked screen: per-frame corners (source seconds, normalised)
+        import shutil; shutil.copy(os.path.join(D, 'footage', c['track']), os.path.join(out, 'track.json'))
     man[cid] = {'id': cid, 'fps': round(fps, 3), 'n': n, 'w': int(from_w[0]), 'h': int(from_w[1]), 't0': c['t0']}
     print(cid, man[cid], flush=True)
 json.dump(man, open(man_p, 'w'), indent=1)

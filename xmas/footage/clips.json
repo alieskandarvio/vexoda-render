@@ -76,5 +76,38 @@
    6.88,
    40
   ]
+ },
+ "phone": {
+  "pexels": 6278955,
+  "final": "6278955/6278955-uhd_2160_3840_30fps.mp4",
+  "dev": "6278955/6278955-sd_540_960_30fps.mp4",
+  "t0": 4.5,
+  "dur": 4.73,
+  "track": "phone-track.json",
+  "use": [
+   17.662,
+   23.666
+  ]
+ },
+ "appx": {
+  "file": "appx.mp4",
+  "note": "the TestFlight app's real code (Expo web export), Arabic, 25 Dec on the device clock, recorded frame by frame on a virtual clock (60 fps, 1125x2436 = 375x812 pt @3x incl. the status bar); local t 0 = 1.0 s after launch",
+  "t0": 0.0,
+  "dur": 7.6,
+  "use": [
+   17.662,
+   23.666
+  ]
+ },
+ "candle": {
+  "pexels": 19382177,
+  "final": "19382177/19382177-uhd_2160_3840_25fps.mp4",
+  "dev": "19382177/19382177-sd.mp4",
+  "t0": 14.0,
+  "dur": 7.6,
+  "use": [
+   23.566,
+   40
+  ]
  }
 }

@@ -245,6 +245,17 @@ void main() {
       // a lit white screen: bright and colourless (the notch and the bezel stay)
       float mn = min(cs.r, min(cs.g, cs.b)), mx = max(cs.r, max(cs.g, cs.b));
       m = smoothstep(0.55, 0.78, mn) * (1.0 - smoothstep(0.12, 0.25, mx - mn)) * inQ;
+      // the lit glass's anti-aliased rim (bezel → white, along the edges, the rounded corners and the notch) would stay a light
+      // hairline round a dark screen: a rim pixel = not white itself, colourless, within 3 source px of a white one ⇒ it takes
+      // the new screen too
+      float near = 0.0;
+      vec2 px = 1.0 / max(srcPx, vec2(1.0));
+      for (int i = 0; i < 8; i++) {
+        float a = float(i) * 0.7853982;
+        vec3 n = toS(texture(f0, tuv + vec2(cos(a), sin(a)) * px * 3.0).rgb);
+        near = max(near, smoothstep(0.55, 0.78, min(n.r, min(n.g, n.b))));
+      }
+      m = max(m, near * (1.0 - smoothstep(0.12, 0.25, mx - mn)) * smoothstep(0.05, 0.25, mn) * inQ);
     } else {
       vec2 e = min(s, 1.0 - s);
       float px1 = 1.5 / max(srcPx.x, 1.0);

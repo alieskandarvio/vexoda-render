@@ -1,0 +1,247 @@
+{
+ "source": "plan.py (captions on the beat grid)",
+ "lines": [
+  {
+   "text": "$100 on 1 January 2026…",
+   "start": 0.75,
+   "end": 2.13,
+   "words": [
+    {
+     "w": "$100",
+     "start": 0.75,
+     "end": 1.05
+    },
+    {
+     "w": "on",
+     "start": 0.82,
+     "end": 1.12
+    },
+    {
+     "w": "1",
+     "start": 0.89,
+     "end": 1.19
+    },
+    {
+     "w": "January",
+     "start": 0.96,
+     "end": 1.26
+    },
+    {
+     "w": "2026…",
+     "start": 1.03,
+     "end": 1.33
+    }
+   ]
+  },
+  {
+   "text": "Where would it have grown the most?",
+   "start": 2.25,
+   "end": 3.9,
+   "words": [
+    {
+     "w": "Where",
+     "start": 2.25,
+     "end": 2.55
+    },
+    {
+     "w": "would",
+     "start": 2.32,
+     "end": 2.62
+    },
+    {
+     "w": "it",
+     "start": 2.39,
+     "end": 2.69
+    },
+    {
+     "w": "have",
+     "start": 2.46,
+     "end": 2.76
+    },
+    {
+     "w": "grown",
+     "start": 2.53,
+     "end": 2.83
+    },
+    {
+     "w": "the",
+     "start": 2.6,
+     "end": 2.9
+    },
+    {
+     "w": "most?",
+     "start": 2.67,
+     "end": 2.97
+    }
+   ]
+  },
+  {
+   "text": "Six markets. Guess the winner before the end.",
+   "start": 4.5,
+   "end": 6.85,
+   "words": [
+    {
+     "w": "Six",
+     "start": 4.5,
+     "end": 4.8
+    },
+    {
+     "w": "markets.",
+     "start": 4.57,
+     "end": 4.87
+    },
+    {
+     "w": "Guess",
+     "start": 4.64,
+     "end": 4.94
+    },
+    {
+     "w": "the",
+     "start": 4.71,
+     "end": 5.01
+    },
+    {
+     "w": "winner",
+     "start": 4.78,
+     "end": 5.08
+    },
+    {
+     "w": "before",
+     "start": 4.85,
+     "end": 5.15
+    },
+    {
+     "w": "the",
+     "start": 4.92,
+     "end": 5.22
+    },
+    {
+     "w": "end.",
+     "start": 4.99,
+     "end": 5.29
+    }
+   ]
+  },
+  {
+   "text": "The winner… wasn’t bitcoin. Or gold.",
+   "start": 21.62,
+   "end": 23.88,
+   "words": [
+    {
+     "w": "The",
+     "start": 21.62,
+     "end": 21.92
+    },
+    {
+     "w": "winner…",
+     "start": 21.69,
+     "end": 21.99
+    },
+    {
+     "w": "wasn’t",
+     "start": 21.76,
+     "end": 22.06
+    },
+    {
+     "w": "bitcoin.",
+     "start": 21.83,
+     "end": 22.13
+    },
+    {
+     "w": "Or",
+     "start": 21.9,
+     "end": 22.2
+    },
+    {
+     "w": "gold.",
+     "start": 21.97,
+     "end": 22.27
+    }
+   ]
+  },
+  {
+   "text": "The final result Oil first… crypto last.",
+   "start": 24.1,
+   "end": 26.88,
+   "words": [
+    {
+     "w": "The",
+     "start": 24.1,
+     "end": 24.4
+    },
+    {
+     "w": "final",
+     "start": 24.17,
+     "end": 24.47
+    },
+    {
+     "w": "result",
+     "start": 24.24,
+     "end": 24.54
+    },
+    {
+     "w": "Oil",
+     "start": 24.31,
+     "end": 24.61
+    },
+    {
+     "w": "first…",
+     "start": 24.38,
+     "end": 24.68
+    },
+    {
+     "w": "crypto",
+     "start": 24.45,
+     "end": 24.75
+    },
+    {
+     "w": "last.",
+     "start": 24.52,
+     "end": 24.82
+    }
+   ]
+  },
+  {
+   "text": "All of these markets… in one app.",
+   "start": 27.3,
+   "end": 28.88,
+   "words": [
+    {
+     "w": "All",
+     "start": 27.3,
+     "end": 27.6
+    },
+    {
+     "w": "of",
+     "start": 27.37,
+     "end": 27.67
+    },
+    {
+     "w": "these",
+     "start": 27.44,
+     "end": 27.74
+    },
+    {
+     "w": "markets…",
+     "start": 27.51,
+     "end": 27.81
+    },
+    {
+     "w": "in",
+     "start": 27.58,
+     "end": 27.88
+    },
+    {
+     "w": "one",
+     "start": 27.65,
+     "end": 27.95
+    },
+    {
+     "w": "app.",
+     "start": 27.72,
+     "end": 28.02
+    }
+   ]
+  }
+ ]
+}

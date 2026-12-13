@@ -1,0 +1,57 @@
+{
+ "lang": "en",
+ "P": 0.5,
+ "S0": 3.04,
+ "duration": 31.4,
+ "music": "Mixkit 913 «Our Ups and Downs» (Michael Ramir C., Mixkit free licence), 120 BPM; film b0 = src 3.04, the drop (src 24.04) = film b42 = the reveal",
+ "caps": [
+  {
+   "id": "c1",
+   "t0": 0.75,
+   "t1": 2.13,
+   "l1": "$100 on 1 January 2026…",
+   "l2": "",
+   "t2": 1.0
+  },
+  {
+   "id": "c2",
+   "t0": 2.25,
+   "t1": 3.9,
+   "l1": "Where would it have grown the most?",
+   "l2": "",
+   "t2": 2.5
+  },
+  {
+   "id": "c3",
+   "t0": 4.5,
+   "t1": 6.85,
+   "l1": "Six markets.",
+   "l2": "Guess the winner before the end.",
+   "t2": 4.75
+  },
+  {
+   "id": "c4",
+   "t0": 21.62,
+   "t1": 23.88,
+   "l1": "The winner…",
+   "l2": "wasn’t bitcoin. Or gold.",
+   "t2": 21.87
+  },
+  {
+   "id": "c5",
+   "t0": 24.1,
+   "t1": 26.88,
+   "l1": "The final result",
+   "l2": "Oil first… crypto last.",
+   "t2": 24.35
+  },
+  {
+   "id": "c6",
+   "t0": 27.3,
+   "t1": 28.88,
+   "l1": "All of these markets…",
+   "l2": "in one app.",
+   "t2": 27.55
+  }
+ ]
+}

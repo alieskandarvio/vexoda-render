@@ -287,12 +287,16 @@ export default class Race extends Scene {
   }
   /** Each market's leaderboard slot, smoothed over the last 0.3 s so swaps glide. */
   slots(t: number) {
-    const out: Record<string, number> = {}; const n = 12;
+    // a raised-cosine-weighted mean of the rank over the last 0.6 s, densely sampled: a swap becomes an ease-in-out glide
+    // (12 box samples made a 12-step staircase that doubled the pills under motion blur)
+    const out: Record<string, number> = {}; const n = 60; let ws = 0;
     for (const a of this.A) out[a.id] = 0;
     for (let s = 0; s < n; s++) {
-      const r = this.rank(this.day(t - 0.36 + (0.36 * s) / (n - 1)));
-      for (const a of this.A) out[a.id]! += r[a.id]! / n;
+      const w = 0.5 - 0.5 * Math.cos((Math.PI * 2 * (s + 0.5)) / n); ws += w;
+      const r = this.rank(this.day(t - 0.6 + (0.6 * (s + 0.5)) / n));
+      for (const a of this.A) out[a.id]! += w * r[a.id]!;
     }
+    for (const a of this.A) out[a.id]! /= ws;
     // before the first race day: the order the pills docked in
     const dock = prog(t, this.TR + 0.35, this.TR + 0.9);
     for (const a of this.A) out[a.id] = lerp(ORDER6.indexOf(a.id), out[a.id]!, ease.inOutCubic(dock));
@@ -384,6 +388,7 @@ export default class Race extends Scene {
 
     // ------------------------------------------------------------ the six pills: born from the $100 pill, then they dock on the leaderboard
     const u = this.day(t);
+    const uq = this.day(Math.round(t * 60) / 60);                 // the day the figures show: one per frame
     const dockE = ease.inOutCubic(prog(t, TR - 0.55, TR + 0.35));
     // b42: the drop — the race freezes, everyone but the winner steps back (the reveal grows from here)
     const rv = ease.outCubic(prog(t, this.TE - 0.04, this.TE + 0.4));
@@ -408,11 +413,10 @@ export default class Race extends Scene {
         const ax = lerp(PC.x, gp.x, k), ay = lerp(PC.y, gp.y, k) - Math.sin(Math.PI * k) * 40;
         const w0 = lerp(160, 420, k), h0 = lerp(60, 112, k);
         const rx = PX, ry = SLOT(sl[id]!);
-        const vv = vel(id), up = clamp(-vv / 2.2), down = clamp(vv / 2.2);
-        const cx = lerp(ax, rx, dockE) - 30 * ease.outSine(up), cy = lerp(ay, ry, dockE);
-        const w = lerp(w0, PW, dockE) * (1 - 0.05 * down + 0.03 * up), h = lerp(h0, PH, dockE) * (1 - 0.05 * down + 0.03 * up);
+        const cx = lerp(ax, rx, dockE), cy = lerp(ay, ry, dockE);
+        const w = lerp(w0, PW, dockE), h = lerp(h0, PH, dockE);
         const lead = t > TR ? clamp(1 - Math.abs(sl[id]!) * 2) * prog(t, TR + 1, TR + 1.6) : 0;
-        this.pill(c, g, a, cx, cy, w, h, t > TR ? this.val(a, u) : 100, { a: k * (1 - 0.25 * down) * dim(id) * (1 - raceOut), light: lead > 0.01 ? lead : prog(t, t0 + 0.2, t0 + 0.7) * (1 - dockE) * 0.8, sweep: (t - t0) / 2.4 + i * 0.17, lead });
+        this.pill(c, g, a, cx, cy, w, h, t > TR ? this.val(a, uq) : 100, { a: k * dim(id) * (1 - raceOut), light: lead > 0.01 ? lead : prog(t, t0 + 0.2, t0 + 0.7) * (1 - dockE) * 0.8, sweep: (t - t0) / 2.4 + i * 0.17, lead });
         ripple(c, t, t0 + 0.45, gp.x, gp.y, 40, 210, rgba(a.col, 0.8), 1, 0.7);
       });
     }

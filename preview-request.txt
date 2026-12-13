@@ -1,3 +1,4 @@
+# v3: figures per frame, eased swaps
 race 4 5 2 6
 race 5 6 2 6
 race 6 7 2 6

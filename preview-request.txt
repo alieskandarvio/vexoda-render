@@ -1,19 +1,12 @@
-# v3: figures per frame, eased swaps
-race 4 5 2 6
-race 5 6 2 6
-race 6 7 2 6
-race 7 8 2 6
-race 8 9 2 6
-race 9 10 2 6
-race 10 11 2 6
-race 11 12 2 6
-race 12 13 2 6
-race 13 14 2 6
-race 14 15 2 6
-race 15 16 2 6
-race 16 17 2 6
-race 17 18 2 6
-race 18 19 2 6
-race 19 20 2 6
-race 20 21 2 6
-race 21 21.6 2 6
+# the full reel: the reveal, the table, the app, the lockup (21–31.4; 0–21 = the approved trial)
+race 21 22 2 6
+race 22 23 2 6
+race 23 24 2 6
+race 24 25 2 6
+race 25 26 2 6
+race 26 27 2 6
+race 27 28 2 6
+race 28 29 2 6
+race 29 30 2 6
+race 30 31 2 6
+race 31 31.4 2 6

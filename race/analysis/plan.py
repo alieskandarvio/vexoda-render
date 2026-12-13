@@ -9,16 +9,17 @@ AR = LANG == 'ar'
 M = json.load(open(f'{root}/analysis/music.json'))      # {id, src, P, S0, note}
 P, S0 = M['P'], M['S0']
 b = lambda k: round(k * P, 4)
-D = round(b(42) + 0.6, 3)                                # the trial: hook · six · race (the reveal comes after Ali's OK)
+D = round(b(62) + 0.4, 3)                                # hook · six · race · reveal · table · the app · lockup
 D = M.get('D', D)
 # [id, t0, t1, line 1 (small), line 2 (big), t2]
 CAP = [
     ['c1', b(1.5), b(4.5) - 0.12, '' if AR else '', '100 دولار في 1 يناير 2026…' if AR else '$100 on 1 January 2026…'],
     ['c2', b(4.5), b(8) - 0.1, '', 'في أيّ سوقٍ كانت ستكبر أكثر؟' if AR else 'Where would it have grown the most?'],
     ['c3', b(9), b(14) - 0.15, 'ستّة أسواق.' if AR else 'Six markets.', 'خمّن الرابح قبل النهاية.' if AR else 'Guess the winner before the end.'],
-    ['c4', b(14) + 0.1, b(42) - 0.05, '', ''],
+    ['c4', b(42) + 0.62, b(48) - 0.12, 'الرابح…' if AR else 'The winner…', 'لم يكن البيتكوين ولا الذهب.' if AR else 'wasn’t bitcoin. Or gold.'],
+    ['c5', b(48) + 0.1, b(54) - 0.12, 'النتيجة النهائية' if AR else 'The final result', 'النفط أولًا… والكريبتو في القاع.' if AR else 'Oil first… crypto last.'],
+    ['c6', b(54) + 0.3, b(58) - 0.12, 'كلّ هذه الأسواق…' if AR else 'All of these markets…', 'في تطبيقٍ واحد.' if AR else 'in one app.'],
 ]
-CAP[3][3] = ''; CAP[3][4] = ''
 CAP = [c for c in CAP if c[3] or c[4]]
 caps = []
 for i, a, z, l1, l2 in CAP:

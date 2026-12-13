@@ -304,9 +304,9 @@ export default class Race extends Scene {
   }
 
   /** One market pill (race or grid size): icon at the reading start, name, then the value at the far end. */
-  pill(c: CanvasRenderingContext2D, g: CanvasRenderingContext2D | null, a: Asset, cx: number, cy: number, w: number, h: number, value: number, o: { a?: number; light?: number; sweep?: number; lead?: number; name?: number }) {
+  pill(c: CanvasRenderingContext2D, g: CanvasRenderingContext2D | null, a: Asset, cx: number, cy: number, w: number, h: number, value: number, o: { a?: number; light?: number; sweep?: number; lead?: number; name?: number; noGlass?: boolean }) {
     const al = o.a ?? 1; if (al <= 0.001) return;
-    glass(c, g, cx, cy, w, h, { a: al, light: o.light ?? 0, sweep: o.sweep ?? 0, col: a.col, fill: 1.13 });
+    if (!o.noGlass) glass(c, g, cx, cy, w, h, { a: al, light: o.light ?? 0, sweep: o.sweep ?? 0, col: a.col, fill: 1.13 });
     const d = h * 0.6, pad = h * 0.2;
     const ix = AR ? cx + w / 2 - pad - d / 2 : cx - w / 2 + pad + d / 2;
     c.save(); c.globalAlpha *= al; icon(c, a.id, ix, cy, d, this.gold); c.restore();
@@ -508,7 +508,7 @@ export default class Race extends Scene {
       }
       // the month pill
       const m = Math.min(11, MDAY.findLastIndex((d0) => u >= d0));
-      const mA = ease.outCubic(prog(t, TR, TR + 0.5)) * (1 - raceOut);
+      const mA = ease.outCubic(prog(t, TR, TR + 0.5)) * (full ? 1 - prog(t, this.TE + 0.12, this.TE + 0.45) : 1);   // clears before the reveal caption
       if (mA > 0) {
         const my = 400;
         glass(c, g, 540, my, 380, 84, { a: mA, light: 1, sweep: (t - TR) / 2.2, col: '#C9CFFF' });
@@ -666,7 +666,7 @@ export default class Race extends Scene {
       let R0: R, glassA = 1, cA = 0;
       if (i === 0) {
         R0 = kt > 0 ? lr(CARD, TROW(0), kt) : lr(PILL, CARD, kc);
-        cA = prog(t, TT + 0.12, TT + 0.42);
+        cA = smoothstep(0.5, 0.92, kt);
       } else {
         const ti = TT + 0.28 + i * 0.09;
         const ki = ease.outCubic(prog(t, ti, ti + 0.5));
@@ -677,16 +677,23 @@ export default class Race extends Scene {
       const gA = glassA * (1 - smoothstep(0.35, 0.8, kp));
       glass(c, g, R0.x, R0.y, R0.w, R0.h, { a: gA, r: R0.r, light: i === 0 ? 1 - kp : 0, sweep: (t - TE) / 2.2, col: a.col });
       rowContent(a, i, R0, cA * (1 - smoothstep(0.0, 0.4, kp)));
+      if (i === 0 && kt === 0) {
+        // the pill's own content rides the first stretch of the flight and fades (no hard cut at the hand-over)
+        const fa = 1 - prog(t, TE + 0.28, TE + 0.55);
+        if (fa > 0) this.pill(c, g, a, R0.x, R0.y, Math.min(R0.w, PW * 1.25), Math.min(R0.h, PH * 1.25), a.v[N]!, { a: fa, noGlass: true });
+      }
       appRow(row, a, R0, smoothstep(0.5, 0.95, kp));
       if (i > 0) ripple(c, t, TT + 0.28 + i * 0.09 + 0.3, R0.x + (AR ? R0.w / 2 - 80 : -R0.w / 2 + 80), R0.y, 10, 90, rgba(a.col, 0.7), 1, 0.6);
     });
     // the card's own content while it is a card
-    const cA = prog(t, TE + 0.75, TE + 1.05) * (1 - prog(t, TT - 0.12, TT + 0.12));
+    const cA = prog(t, TE + 0.75, TE + 1.05) * (1 - smoothstep(0, 0.45, kt));      // shrinks with the card as it becomes row 1
     if (cA > 0) {
       const R0 = kt > 0 ? lr(CARD, TROW(0), kt) : lr(PILL, CARD, kc), cy = R0.y;
+      const cs = kt > 0 ? R0.h / CARD.h : 1;
+      c.save(); c.translate(R0.x, cy); c.scale(cs, cs); c.translate(-R0.x, -cy);
       c.save(); c.globalAlpha *= cA; icon(c, win.id, R0.x, cy - 184, 128, this.gold); c.restore();
       mixed(c, AR ? `${win.ar} · WTI` : `${win.en} · WTI`, R0.x, cy - 78, 46, 800, TXT, cA, 'center', 700);
-      const kn = ease.outCubic(prog(t, TE + 1.0, TE + 2.2));
+      const kn = ease.outCubic(prog(Math.round(t * 60) / 60, TE + 1.0, TE + 2.2));   // one figure per frame (no ghosted digits)
       const v = lerp(100, win.v[N]!, kn);
       c.save(); c.globalAlpha *= cA; c.font = font(NUM(700), 128); c.fillStyle = TXT; c.textAlign = 'center'; c.textBaseline = 'middle'; c.direction = 'ltr';
       c.fillText(usd(v), R0.x, cy + 50); c.restore();
@@ -702,6 +709,7 @@ export default class Race extends Scene {
         ripple(c, t, TE + 2.1, R0.x, cy + 212, 40, 260, 'rgba(23,201,100,0.8)', 2, 0.9);
       }
       ripple(c, t, TE + 0.95, R0.x, cy, R0.h * 0.5, R0.h * 0.95, rgba(win.col, 0.75), 2, 1.1);
+      c.restore();
     }
     // the date under the table
     const nA = prog(t, TT + 0.7, TT + 1.1) * (1 - prog(t, TP - 0.2, TP + 0.1));

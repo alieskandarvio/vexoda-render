@@ -90,6 +90,22 @@ put(TE - 7.0, 'riser_drama', -3, 'raw', off=18.9, dur=7.0, fi=1.6, fo=0.04)   # 
 put(TE, 'riser_short', -17, 'peak')
 put(TE - 0.22, 'reverse_suck_1', -18, 'peak')
 put(TE, 'deep_impact', -5, 'peak')
+# ------------------------------------------------------------------ the reveal (b42 → b62; only when the film runs past the drop)
+TT, TP, TL = B(48), B(54), B(58)
+if D > TE + 2:
+    put(TE + 0.25, 'whoosh_soft_1', -15, 'peak')                     # the winner pill flies out and opens into the card
+    put(TE + 0.95, 'glass_hit', -15, 'onset', fo=0.5)
+    for i in range(1, 15):                                         # the count $100 → $132.94: ticks slowing with the ease
+        put(TE + 1.0 + 1.2 * (1 - (1 - i / 15) ** (1 / 3)), 'ui_tick_1', -25, 'onset', fo=0.03)
+    put(TE + 2.1, 'confirm_chime_1', -15, 'onset')                 # «+32.9%»
+    put(TT - 0.1, 'whoosh_cine_fast', -19, 'peak')                 # the card settles as row 1
+    for i in range(1, 6):
+        put(TT + 0.28 + i * 0.09 + 0.25, 'ui_bubble', -22 + (i % 2), 'onset', pan=0.12)
+    put(TP, 'whoosh_soft_1', -15, 'peak')                          # the phone draws itself round the table
+    put(TP + 0.05, 'scan_sweep_1', -24, 'raw', dur=0.9, fi=0.1, fo=0.3)
+    put(TP + 0.75, 'ui_select', -19, 'onset')                      # the app rows land
+    put(TL + 0.2, 'deep_impact', -11, 'peak')                      # the lockup (on the music's lift)
+    put(TL + 0.2, 'glass_hit', -17, 'onset', fo=0.8)
 # ------------------------------------------------------------------ the mix
 bed = np.frombuffer(subprocess.check_output(['ffmpeg', '-v', 'error', '-i', f'{ROOT}/audio/bed.wav', '-f', 'f32le', '-ac', '2', '-ar', str(SR), '-']), np.float32).reshape(-1, 2)
 M = OUT.copy(); M[:len(bed)] += bed[:len(M)]

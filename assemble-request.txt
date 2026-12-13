@@ -1,1 +1,3 @@
+# <dir> <scale> <duration> <name>
+# the trial v2 (fixed y-range, opaque pills)
 race 2 21.6 VEXODA-Race-AR-trial

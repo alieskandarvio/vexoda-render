@@ -34,6 +34,7 @@ const MDAY = [0, 31, 59, 90, 120, 151, 181, 212, 243, 273, 304, 334];          /
 type Asset = { id: string; ar: string; en: string; label: string; col: string; x: number; v: number[]; lo: [number, number]; hi: [number, number] };
 type Cap = { id: string; t0: number; t1: number; l1: string; l2: string; t2?: number };
 type Plan = { P: number; duration: number; caps: Cap[] };
+type AppRow = { id: string; label: string; sub: string; price: string; chg: number; spark: number[] };
 
 const rgb = (h: string): [number, number, number] => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
 const rgba = (h: string, a: number) => { const [r, g, b] = rgb(h); return `rgba(${r},${g},${b},${a})`; };
@@ -126,18 +127,22 @@ function icon(c: CanvasRenderingContext2D, id: string, x: number, y: number, d: 
     else if (gold) { c.save(); c.beginPath(); c.arc(bx, by, rb, 0, TAU); c.clip(); c.drawImage(gold, bx - rb, by - rb, 2 * rb, 2 * rb); c.restore(); }
     ring(c, bx, by, rb);
   } else if (id === 'WTI') {
-    c.beginPath(); c.arc(x, y, r, 0, TAU); c.fillStyle = '#0F0F10'; c.fill(); ring(c, x, y, r);
-    // the drop
-    const s = r * 0.5;
-    c.beginPath(); c.moveTo(x, y - s * 1.05);
-    c.bezierCurveTo(x + s * 0.18, y - s * 0.62, x + s * 0.72, y - s * 0.02, x + s * 0.72, y + s * 0.36);
-    c.arc(x, y + s * 0.36, s * 0.72, 0, Math.PI, false);
-    c.bezierCurveTo(x - s * 0.72, y - s * 0.02, x - s * 0.18, y - s * 0.62, x, y - s * 1.05);
+    // the app: a dark disc, a black rounded tile with a hairline, a white drop
+    c.beginPath(); c.arc(x, y, r, 0, TAU); c.fillStyle = '#262626'; c.fill();
+    c.beginPath(); c.roundRect(x - r * 0.6, y - r * 0.6, r * 1.2, r * 1.2, r * 0.24); c.fillStyle = '#050505'; c.fill();
+    c.strokeStyle = 'rgba(255,255,255,0.22)'; c.lineWidth = Math.max(1, r * 0.035); c.stroke();
+    const s = r * 0.36, yy = y + r * 0.02;
+    c.beginPath(); c.moveTo(x, yy - s * 1.1);
+    c.bezierCurveTo(x + s * 0.2, yy - s * 0.66, x + s * 0.74, yy - s * 0.04, x + s * 0.74, yy + s * 0.34);
+    c.arc(x, yy + s * 0.34, s * 0.74, 0, Math.PI, false);
+    c.bezierCurveTo(x - s * 0.74, yy - s * 0.04, x - s * 0.2, yy - s * 0.66, x, yy - s * 1.1);
     c.closePath(); c.fillStyle = '#FFFFFF'; c.fill();
   } else if (id === 'USTEC') {
-    c.beginPath(); c.roundRect(x - r * 0.92, y - r * 0.92, r * 1.84, r * 1.84, r * 0.34); c.fillStyle = '#1494D3'; c.fill();
-    c.fillStyle = '#FFFFFF'; c.font = font('Artegra-700', r * 0.72); c.textAlign = 'center'; c.textBaseline = 'middle'; c.direction = 'ltr';
-    c.fillText('100', x, y + r * 0.04);
+    // the app: a dark disc, a blue rounded tile, «100»
+    c.beginPath(); c.arc(x, y, r, 0, TAU); c.fillStyle = '#262626'; c.fill();
+    c.beginPath(); c.roundRect(x - r * 0.64, y - r * 0.64, r * 1.28, r * 1.28, r * 0.12); c.fillStyle = '#1590C4'; c.fill();
+    c.fillStyle = '#FFFFFF'; c.font = font('Artegra-700', r * 0.5); c.textAlign = 'center'; c.textBaseline = 'middle'; c.direction = 'ltr';
+    c.fillText('100', x, y + r * 0.03);
   } else if (id === 'BTCUSD') {
     c.beginPath(); c.arc(x, y, r, 0, TAU); c.fillStyle = '#F7931A'; c.fill();
     c.translate(x, y); c.rotate(0.24);
@@ -173,7 +178,7 @@ function glass(c: CanvasRenderingContext2D, g: CanvasRenderingContext2D | null, 
   c.save(); c.globalAlpha *= a;
   // shadow + body
   c.shadowColor = 'rgba(0,0,0,0.55)'; c.shadowBlur = 34; c.shadowOffsetY = 14;
-  rr(c, x, y, w, h, r); c.fillStyle = `rgba(20,20,21,${0.86 * (o.fill ?? 1)})`; c.fill();
+  rr(c, x, y, w, h, r); c.fillStyle = `rgba(20,20,21,${Math.min(0.97, 0.86 * (o.fill ?? 1))})`; c.fill();
   c.shadowColor = 'transparent';
   const gb = c.createLinearGradient(0, y, 0, y + h);
   gb.addColorStop(0, `rgba(255,255,255,${0.085 * (o.fill ?? 1)})`); gb.addColorStop(0.55, `rgba(255,255,255,${0.025 * (o.fill ?? 1)})`); gb.addColorStop(1, `rgba(255,255,255,${0.04 * (o.fill ?? 1)})`);
@@ -228,12 +233,14 @@ export default class Race extends Scene {
   A: Asset[] = [];
   N = 344;
   runLo: number[] = []; runHi: number[] = [];
+  rows: AppRow[] = [];
 
   override async init() {
     this.logo = await loadLogo();
     this.plan = await (await fetch('data/race-plan.json')).json();
     const d = await (await fetch('data/race.json')).json();
     this.A = d.assets; this.N = d.days;
+    this.rows = (await (await fetch('data/app-rows.json')).json()).rows;
     this.gold = await createImageBitmap(await (await fetch('img/race/xau.png')).blob());
     let lo = 100, hi = 100;
     for (let k = 0; k <= this.N; k++) {
@@ -254,14 +261,22 @@ export default class Race extends Scene {
     return e * this.N;
   }
   val(a: Asset, u: number) { const i = Math.floor(clamp(u, 0, this.N)), j = Math.min(i + 1, this.N); return lerp(a.v[i]!, a.v[j]!, clamp(u, 0, this.N) - i); }
-  /** The chart's y range at race day u: the running extremes, eased over the last ~3 weeks so the camera breathes, never jumps. */
+  /**
+   * The chart's y range at race day u. The data is known ahead, so the camera anticipates: a raised-cosine-weighted mean of the
+   * running extremes over the NEXT 16 days. The running min only falls and the running max only rises, so this mean always
+   * contains every value drawn so far (no ribbon ever leaves the band — the trial's lagging window let ETH's February crash
+   * run 300 px below it) and it eases in before a crash instead of after.
+   */
   range(u: number): [number, number] {
-    let lo = 0, hi = 0; const n = 12;
+    let lo = 0, hi = 0, wsum = 0; const n = 17;
     for (let s = 0; s < n; s++) {
-      const uu = clamp(u - 22 + (22 * s) / (n - 1), 0, this.N), i = Math.floor(uu), j = Math.min(i + 1, this.N), f = uu - i;
-      lo += lerp(this.runLo[i]!, this.runLo[j]!, f); hi += lerp(this.runHi[i]!, this.runHi[j]!, f);
+      const w = 0.5 - 0.5 * Math.cos((Math.PI * 2 * (s + 0.5)) / n);
+      const uu = clamp(u + (16 * s) / (n - 1), 0, this.N), i = Math.floor(uu), j = Math.min(i + 1, this.N), f = uu - i;
+      lo += w * lerp(this.runLo[i]!, this.runLo[j]!, f); hi += w * lerp(this.runHi[i]!, this.runHi[j]!, f); wsum += w;
     }
-    lo /= n; hi /= n;
+    lo /= wsum; hi /= wsum;
+    const iu = Math.floor(clamp(u, 0, this.N)), ju = Math.min(iu + 1, this.N);
+    lo = Math.min(lo, this.runLo[ju]!); hi = Math.max(hi, this.runHi[ju]!);      // belt and braces at the head
     const span = Math.max(hi - lo, 26), mid = (hi + lo) / 2;
     return [mid - span * 0.56, mid + span * 0.56];
   }
@@ -287,7 +302,7 @@ export default class Race extends Scene {
   /** One market pill (race or grid size): icon at the reading start, name, then the value at the far end. */
   pill(c: CanvasRenderingContext2D, g: CanvasRenderingContext2D | null, a: Asset, cx: number, cy: number, w: number, h: number, value: number, o: { a?: number; light?: number; sweep?: number; lead?: number; name?: number }) {
     const al = o.a ?? 1; if (al <= 0.001) return;
-    glass(c, g, cx, cy, w, h, { a: al, light: o.light ?? 0, sweep: o.sweep ?? 0, col: a.col });
+    glass(c, g, cx, cy, w, h, { a: al, light: o.light ?? 0, sweep: o.sweep ?? 0, col: a.col, fill: 1.13 });
     const d = h * 0.6, pad = h * 0.2;
     const ix = AR ? cx + w / 2 - pad - d / 2 : cx - w / 2 + pad + d / 2;
     c.save(); c.globalAlpha *= al; icon(c, a.id, ix, cy, d, this.gold); c.restore();
@@ -373,11 +388,16 @@ export default class Race extends Scene {
     // b42: the drop — the race freezes, everyone but the winner steps back (the reveal grows from here)
     const rv = ease.outCubic(prog(t, this.TE - 0.04, this.TE + 0.4));
     const dim = (id: string) => (id === WINNER ? 1 : 1 - 0.72 * rv);
+    const full = this.plan.duration > this.TE + 2;                  // the trial cut stops on the drop
+    const raceOut = full ? ease.inOutCubic(prog(t, this.TE + 0.35, this.TE + 0.95)) : 0;
     const sl = this.slots(t), slP = this.slots(t - 0.12);
     const vel = (id: string) => (t > TR + 0.4 ? (sl[id]! - slP[id]!) / 0.12 : 0);      // slots per second (− = climbing)
-    const drawOrder = [...ORDER6].sort((p, q) => vel(q) - vel(p));                  // the climber last (on top)
-    if (t >= T6 + 0.15) {
+    const born = (id: string) => prog(t, T6 + 0.18 + ORDER6.indexOf(id) * 0.5 * this.plan.P, T6 + 0.93 + ORDER6.indexOf(id) * 0.5 * this.plan.P);
+    // the climber last (on top); while they are born, the newborn first (behind the ones already settled)
+    const drawOrder = [...ORDER6].sort((p, q) => vel(q) - vel(p) || born(p) - born(q));
+    if (t >= T6 + 0.15 && raceOut < 1) {
       drawOrder.forEach((id) => {
+        if (full && id === WINNER && t > this.TE + 0.25) return;      // the card takes over from here
         const i = ORDER6.indexOf(id);
         const a = this.A.find((q) => q.id === id)!;
         const t0 = T6 + 0.18 + i * 0.5 * this.plan.P;
@@ -392,14 +412,14 @@ export default class Race extends Scene {
         const cx = lerp(ax, rx, dockE) - 30 * ease.outSine(up), cy = lerp(ay, ry, dockE);
         const w = lerp(w0, PW, dockE) * (1 - 0.05 * down + 0.03 * up), h = lerp(h0, PH, dockE) * (1 - 0.05 * down + 0.03 * up);
         const lead = t > TR ? clamp(1 - Math.abs(sl[id]!) * 2) * prog(t, TR + 1, TR + 1.6) : 0;
-        this.pill(c, g, a, cx, cy, w, h, t > TR ? this.val(a, u) : 100, { a: k * (1 - 0.25 * down) * dim(id), light: lead > 0.01 ? lead : prog(t, t0 + 0.2, t0 + 0.7) * (1 - dockE) * 0.8, sweep: (t - t0) / 2.4 + i * 0.17, lead });
+        this.pill(c, g, a, cx, cy, w, h, t > TR ? this.val(a, u) : 100, { a: k * (1 - 0.25 * down) * dim(id) * (1 - raceOut), light: lead > 0.01 ? lead : prog(t, t0 + 0.2, t0 + 0.7) * (1 - dockE) * 0.8, sweep: (t - t0) / 2.4 + i * 0.17, lead });
         ripple(c, t, t0 + 0.45, gp.x, gp.y, 40, 210, rgba(a.col, 0.8), 1, 0.7);
       });
     }
 
     // ------------------------------------------------------------ the race chart
-    if (t >= TR - 0.4) {
-      const showA = ease.outCubic(prog(t, TR - 0.4, TR + 0.4));
+    if (t >= TR - 0.4 && raceOut < 1) {
+      const showA = ease.outCubic(prog(t, TR - 0.4, TR + 0.4)) * (1 - raceOut);
       const [lo, hi] = this.range(u);
       // the x domain grows with the race (smooth max of today and 40 days): early on a few weeks fill the width, later the whole
       // year compresses behind heads that ride the right edge
@@ -468,7 +488,7 @@ export default class Race extends Scene {
       for (const [id, dd, txt] of EV) {
         const a = this.A.find((q) => q.id === id)!;
         const tEv = this.tOfDay(dd);
-        const k = prog(t, tEv, tEv + 0.35) * (1 - prog(t, tEv + 1.45, tEv + 1.8));
+        const k = prog(t, tEv, tEv + 0.35) * (1 - prog(t, tEv + 1.45, tEv + 1.8)) * (1 - raceOut);
         if (k <= 0) continue;
         const e = ease.outCubic(prog(t, tEv, tEv + 0.35));
         const x = X(dd), y = Y(a.v[dd]!), up = id !== 'BTCUSD';
@@ -484,7 +504,7 @@ export default class Race extends Scene {
       }
       // the month pill
       const m = Math.min(11, MDAY.findLastIndex((d0) => u >= d0));
-      const mA = ease.outCubic(prog(t, TR, TR + 0.5));
+      const mA = ease.outCubic(prog(t, TR, TR + 0.5)) * (1 - raceOut);
       if (mA > 0) {
         const my = 400;
         glass(c, g, 540, my, 380, 84, { a: mA, light: 1, sweep: (t - TR) / 2.2, col: '#C9CFFF' });
@@ -495,6 +515,8 @@ export default class Race extends Scene {
         c.restore();
       }
     }
+
+    if (full && t > this.TE + 0.2) this.reveal(c, g, t);
 
     // ------------------------------------------------------------ captions + the small lockup
     for (const cp of this.plan.caps) {
@@ -512,12 +534,187 @@ export default class Race extends Scene {
       const fa = prog(t, TR + 0.4, TR + 1.0) * (1 - prog(t, this.TE - 0.3, this.TE));
       if (fa > 0) mixed(c, AR ? 'أسعار إغلاق يومية حقيقية · 2026' : 'Real daily closes · 2026', (XL + PX + PW / 2) / 2, YB + 128, 26, 500, TXT3, fa, 'center', 500);
     }
-    const la = 0.8 * ease.outCubic(prog(t, 0.5, 1.2));
+    const la = 0.8 * ease.outCubic(prog(t, 0.5, 1.2)) * (1 - prog(t, this.B(58) - 0.2, this.B(58) + 0.2));
     if (la > 0) { c.save(); c.translate(W / 2 - 110, 150); drawLockup(c, this.logo, 220, { alpha: la, vCol: '#92C720', lCol: TXT }); c.restore(); }
 
     comp.draw(renderer, G.upload(), out, { mode: 'add', tint: [1.5, 1.5, 1.5] });
     comp.draw(renderer, U.upload(), out);
     return { bloom: 0.7, bloomThreshold: 0.75, bloomRadius: 0.8, vignette: 0.42, grain: 0.022, ca: 0.25, fade: prog(t, this.plan.duration - 0.6, this.plan.duration) };
+  }
+
+  /**
+   * b42 → b62: the winner pill flies out of the leaderboard and opens into a card ($100 → $132.94, the big blurred figure behind
+   * it, ripple rings); at b48 the card settles as row 1 of the final table and the other five land under it; at b54 a phone
+   * draws itself round the table and the rows become the app's own watchlist rows (the same six, in the same order); at b58 the
+   * lockup and the line «الأداء السابق لا يضمن النتائج المستقبلية».
+   */
+  reveal(c: CanvasRenderingContext2D, g: CanvasRenderingContext2D, t: number) {
+    const TE = this.TE, TT = this.B(48), TP = this.B(54), TL = this.B(58), N = this.N;
+    const fin = [...this.A].sort((p, q) => q.v[N]! - p.v[N]!);            // the final order (= the app watchlist's order)
+    const pct = (a: Asset) => a.v[N]! - 100;
+    const pctS = (a: Asset) => `${pct(a) >= 0 ? '+' : '−'}${Math.abs(pct(a)).toFixed(1)}%`;
+    const usd = (v: number) => `$${v.toFixed(2)}`;
+    const win = fin[0]!;
+    type R = { x: number; y: number; w: number; h: number; r: number };
+    const lr = (p: R, q: R, k: number): R => ({ x: lerp(p.x, q.x, k), y: lerp(p.y, q.y, k), w: lerp(p.w, q.w, k), h: lerp(p.h, q.h, k), r: lerp(p.r, q.r, k) });
+    // geometry
+    const PILL: R = { x: PX, y: SLOT(0), w: PW, h: PH, r: PH / 2 };
+    const CARD: R = { x: 540, y: 990, w: 800, h: 620, r: 64 };
+    const TROW = (i: number): R => ({ x: 540, y: 650 + i * 134, w: 880, h: 112, r: 56 });
+    // the phone (only its upper part is seen; it runs off the bottom into the dark)
+    const PH0 = { x: 540, top: 560, w: 640, r: 84 }, SCR = (PH0.w - 28) / 375;          // screen px per app pt
+    const sx = PH0.x - PH0.w / 2 + 14, stop = PH0.top + 14;
+    const AROW = (i: number): R => ({ x: 540, y: stop + 238 + i * 64 * SCR + 32 * SCR, w: PH0.w - 28, h: 64 * SCR, r: 0 });
+    const kc = ease.inOutCubic(prog(t, TE + 0.25, TE + 0.95));       // pill → card
+    const kt = ease.inOutCubic(prog(t, TT - 0.1, TT + 0.6));         // card → row 1
+    const kp = ease.inOutCubic(prog(t, TP - 0.05, TP + 0.75));       // table → the app
+    const out = ease.inOutCubic(prog(t, TL - 0.2, TL + 0.35));       // everything leaves for the lockup
+    const outY = 260 * out;
+    if (out >= 1) { this.lockup(c, g, t, TL); return; }
+
+    // ---- the big blurred figure behind the card (p933)
+    const bA = prog(t, TE + 0.6, TE + 1.1) * (1 - prog(t, TT - 0.2, TT + 0.3));
+    if (bA > 0) {
+      c.save(); c.globalAlpha = 0.1 * bA; c.filter = 'blur(18px)'; MOTION.fast = true;
+      c.font = font(NUM(800), 430); c.fillStyle = rgba(win.col, 1); c.textAlign = 'center'; c.textBaseline = 'middle'; c.direction = 'ltr';
+      c.fillText(String(Math.round(win.v[N]!)), 540, CARD.y + 20 + (1 - bA) * 40); c.restore();
+    }
+
+    // ---- the table rows 2–6 (behind row 1 while it lands), then every row → the app row
+    const rowContent = (a: Asset, i: number, R0: R, al: number) => {
+      if (al <= 0.001) return;
+      const pad = 34, d = 64;
+      const rx = AR ? R0.x + R0.w / 2 - pad : R0.x - R0.w / 2 + pad;
+      mixed(c, String(i + 1), rx + (AR ? -8 : 8), R0.y, 32, 600, i === 0 ? TXT : TXT3, al, 'start', 600);
+      const ix = AR ? rx - 46 - d / 2 : rx + 46 + d / 2;
+      c.save(); c.globalAlpha *= al; icon(c, a.id, ix, R0.y, d, this.gold); c.restore();
+      mixed(c, AR ? a.ar : a.en, AR ? ix - d / 2 - 20 : ix + d / 2 + 20, R0.y - 1, 36, 700, TXT, al, 'start');
+      // the far end: the % pill, then the dollars
+      const ps = pctS(a), up = pct(a) >= 0;
+      c.save(); c.font = font(NUM(600), 25); const pw = c.measureText(ps).width + 30; c.restore();
+      const ex = AR ? R0.x - R0.w / 2 + pad : R0.x + R0.w / 2 - pad;
+      const pcx = AR ? ex + pw / 2 : ex - pw / 2;
+      c.save(); c.globalAlpha *= al; rr(c, pcx - pw / 2, R0.y - 21, pw, 42, 12); c.fillStyle = up ? 'rgba(23,201,100,0.14)' : 'rgba(219,59,62,0.15)'; c.fill(); c.restore();
+      mixed(c, ps, pcx, R0.y + 1, 26, 600, up ? POS : NEG, al, 'center', 600);
+      const vs = usd(a.v[N]!);
+      c.save(); c.font = font(NUM(600), 31); const vw = c.measureText(vs).width; c.restore();
+      const vcx = AR ? pcx + pw / 2 + 22 + vw / 2 : pcx - pw / 2 - 22 - vw / 2;
+      mixed(c, vs, vcx, R0.y + 1, 33, 600, TXT, al, 'center', 600);
+    };
+    /** One watchlist row exactly as the app draws it (PositionsPanel MarketItem, Arabic build: icon · label · spark · price). */
+    const appRow = (row: AppRow, a: Asset, R0: R, al: number) => {
+      if (al <= 0.001) return;
+      const s = SCR, x0 = R0.x - R0.w / 2, cy = R0.y;
+      const P = (pt: number) => x0 + pt * s;
+      c.save(); c.globalAlpha *= al; icon(c, a.id, P(20 + 21), cy, 42 * s, this.gold); c.restore();
+      c.save(); c.globalAlpha *= al; c.fillStyle = TXT; c.font = font('CairoV@600', 15 * s); c.textAlign = 'left'; c.textBaseline = 'middle'; c.direction = 'ltr';
+      c.fillText(row.label, P(74), cy - 9 * s);
+      c.fillStyle = TXT3; c.font = font('CairoV@400', 12.5 * s); c.textAlign = 'right'; c.direction = 'rtl'; c.fillText(row.sub, P(171), cy + 11.5 * s);
+      // the spark: 64×28 pt, a smooth line + its 12 % fill
+      const sp = row.spark, lo = Math.min(...sp), hi = Math.max(...sp), col = row.chg >= 0 ? POS : NEG;
+      const X = (k: number) => P(183) + (k / (sp.length - 1)) * 64 * s, Y = (v: number) => cy + 14 * s - ((v - lo) / Math.max(1e-9, hi - lo)) * 26 * s;
+      const line = () => { c.beginPath(); c.moveTo(X(0), Y(sp[0]!)); for (let k = 1; k < sp.length; k++) { const xm = (X(k - 1) + X(k)) / 2; c.bezierCurveTo(xm, Y(sp[k - 1]!), xm, Y(sp[k]!), X(k), Y(sp[k]!)); } };
+      line(); c.lineTo(X(sp.length - 1), cy + 14 * s); c.lineTo(X(0), cy + 14 * s); c.closePath(); c.fillStyle = rgba(col, 0.12); c.fill();
+      line(); c.strokeStyle = col; c.lineWidth = 1.7 * s; c.lineJoin = 'round'; c.stroke();
+      // the price block (right edge 355 pt): price over the change pill
+      c.font = font('Artegra-500', 15 * s); c.fillStyle = TXT; c.textAlign = 'right'; c.direction = 'ltr'; c.fillText(row.price, P(355), cy - 10 * s);
+      const cs = `${row.chg >= 0 ? '+' : '−'}${Math.abs(row.chg).toFixed(2)}%`;
+      c.font = font('Artegra-600', 11.5 * s); const cw = c.measureText(cs).width + 14 * s;
+      rr(c, P(355) - cw, cy + 3 * s, cw, 19 * s, 8 * s); c.fillStyle = row.chg >= 0 ? 'rgba(23,201,100,0.13)' : 'rgba(219,59,62,0.14)'; c.fill();
+      c.fillStyle = col; c.textAlign = 'center'; c.fillText(cs, P(355) - cw / 2, cy + 13 * s);
+      c.restore();
+    };
+
+    c.save(); c.translate(0, outY); c.globalAlpha *= 1 - out;
+    // the phone: drawn on round the table at b54
+    const phA = prog(t, TP + 0.05, TP + 0.55);
+    if (phA > 0) {
+      const top = PH0.top, x0 = PH0.x - PH0.w / 2;
+      const fadeG = c.createLinearGradient(0, 1380, 0, 1760);
+      fadeG.addColorStop(0, 'rgba(0,0,0,0)'); fadeG.addColorStop(1, 'rgba(0,0,0,1)');
+      c.save(); c.globalAlpha *= phA;
+      c.shadowColor = 'rgba(0,0,0,0.6)'; c.shadowBlur = 60; c.shadowOffsetY = 24;
+      rr(c, x0, top, PH0.w, 1500, PH0.r); c.fillStyle = '#0A0A0A'; c.fill(); c.shadowColor = 'transparent';
+      c.strokeStyle = 'rgba(255,255,255,0.16)'; c.lineWidth = 2; c.stroke();
+      rr(c, x0 + 14, top + 14, PH0.w - 28, 1480, PH0.r - 14); c.fillStyle = '#111110'; c.fill();
+      // the island
+      rr(c, PH0.x - 62, top + 32, 124, 36, 18); c.fillStyle = '#000'; c.fill();
+      c.restore();
+      // its border light, travelling once round as it draws on
+      const L = prog(t, TP, TP + 0.3) * (1 - prog(t, TP + 1.2, TP + 1.8));
+      if (L > 0) {
+        const cg = g.createConicGradient((t - TP) * 2.4, PH0.x, top + 700);
+        cg.addColorStop(0, 'rgba(201,207,255,0)'); cg.addColorStop(0.08, 'rgba(201,207,255,0.9)'); cg.addColorStop(0.16, 'rgba(201,207,255,0)'); cg.addColorStop(1, 'rgba(201,207,255,0)');
+        g.save(); g.globalAlpha = L * (1 - out); g.translate(0, outY); rr(g, x0, top, PH0.w, 1500, PH0.r); g.strokeStyle = cg; g.lineWidth = 6; g.stroke(); g.restore();
+      }
+      // the app's own header inside: the logo, the section line «الأسواق · تعديل»
+      const hA = prog(t, TP + 0.35, TP + 0.75);
+      if (hA > 0) {
+        c.save(); c.translate(sx + 20 * SCR, stop + 92); drawLockup(c, this.logo, 92 * SCR, { alpha: hA, vCol: '#92C720', lCol: TXT }); c.restore();
+        c.save(); c.globalAlpha *= hA; c.textBaseline = 'middle';
+        c.font = font('CairoV@400', 12.5 * SCR); c.fillStyle = TXT3; c.textAlign = 'left'; c.direction = 'rtl'; c.fillText('الأسواق', sx + 20 * SCR, stop + 190);
+        c.font = font('CairoV@600', 12.5 * SCR); c.fillStyle = '#B7E36E'; c.textAlign = 'right'; c.fillText('تعديل', sx + PH0.w - 28 - 20 * SCR, stop + 190);
+        c.restore();
+      }
+    }
+    fin.forEach((a, i) => {
+      const row = this.rows.find((q) => q.id === a.id)!;
+      let R0: R, glassA = 1, cA = 0;
+      if (i === 0) {
+        R0 = kt > 0 ? lr(CARD, TROW(0), kt) : lr(PILL, CARD, kc);
+        cA = prog(t, TT + 0.12, TT + 0.42);
+      } else {
+        const ti = TT + 0.28 + i * 0.09;
+        const ki = ease.outCubic(prog(t, ti, ti + 0.5));
+        if (ki <= 0) return;
+        const T0 = TROW(i); R0 = { ...T0, y: T0.y + (1 - ki) * 46 }; glassA = ki; cA = ki;
+      }
+      if (kp > 0) { R0 = lr(R0, AROW(i), kp); }
+      const gA = glassA * (1 - smoothstep(0.35, 0.8, kp));
+      glass(c, g, R0.x, R0.y, R0.w, R0.h, { a: gA, r: R0.r, light: i === 0 ? 1 - kp : 0, sweep: (t - TE) / 2.2, col: a.col });
+      rowContent(a, i, R0, cA * (1 - smoothstep(0.0, 0.4, kp)));
+      appRow(row, a, R0, smoothstep(0.5, 0.95, kp));
+      if (i > 0) ripple(c, t, TT + 0.28 + i * 0.09 + 0.3, R0.x + (AR ? R0.w / 2 - 80 : -R0.w / 2 + 80), R0.y, 10, 90, rgba(a.col, 0.7), 1, 0.6);
+    });
+    // the card's own content while it is a card
+    const cA = prog(t, TE + 0.75, TE + 1.05) * (1 - prog(t, TT - 0.12, TT + 0.12));
+    if (cA > 0) {
+      const R0 = kt > 0 ? lr(CARD, TROW(0), kt) : lr(PILL, CARD, kc), cy = R0.y;
+      c.save(); c.globalAlpha *= cA; icon(c, win.id, R0.x, cy - 184, 128, this.gold); c.restore();
+      mixed(c, AR ? `${win.ar} · WTI` : `${win.en} · WTI`, R0.x, cy - 78, 46, 800, TXT, cA, 'center', 700);
+      const kn = ease.outCubic(prog(t, TE + 1.0, TE + 2.2));
+      const v = lerp(100, win.v[N]!, kn);
+      c.save(); c.globalAlpha *= cA; c.font = font(NUM(700), 128); c.fillStyle = TXT; c.textAlign = 'center'; c.textBaseline = 'middle'; c.direction = 'ltr';
+      c.fillText(usd(v), R0.x, cy + 50); c.restore();
+      mixed(c, AR ? 'من 100 دولار' : 'from $100', R0.x, cy + 132, 30, 500, TXT3, cA, 'center', 500);
+      // the % pill pops when the count lands
+      const kq = prog(t, TE + 2.1, TE + 2.45);
+      if (kq > 0) {
+        const sc = ease.outBack(kq, 2.2), ps = pctS(win);
+        c.save(); c.globalAlpha *= cA * clamp(kq * 3); c.translate(R0.x, cy + 212); c.scale(sc, sc);
+        c.font = font(NUM(600), 36); const pw = c.measureText(ps).width + 44;
+        rr(c, -pw / 2, -30, pw, 60, 18); c.fillStyle = 'rgba(23,201,100,0.16)'; c.fill();
+        c.fillStyle = POS; c.textAlign = 'center'; c.textBaseline = 'middle'; c.direction = 'ltr'; c.fillText(ps, 0, 2); c.restore();
+        ripple(c, t, TE + 2.1, R0.x, cy + 212, 40, 260, 'rgba(23,201,100,0.8)', 2, 0.9);
+      }
+      ripple(c, t, TE + 0.95, R0.x, cy, R0.h * 0.5, R0.h * 0.95, rgba(win.col, 0.75), 2, 1.1);
+    }
+    // the date under the table
+    const nA = prog(t, TT + 0.7, TT + 1.1) * (1 - prog(t, TP - 0.2, TP + 0.1));
+    if (nA > 0) mixed(c, AR ? 'من 1 يناير حتى 11 ديسمبر 2026 · أسعار إغلاق يومية حقيقية' : '1 January – 11 December 2026 · real daily closes', 540, TROW(5).y + 118, 26, 500, TXT3, nA, 'center', 500);
+    c.restore();
+    if (out > 0) this.lockup(c, g, t, TL);
+  }
+
+  /** The closing lockup (b58): the brand, large, its border light once round; the past-performance line. */
+  lockup(c: CanvasRenderingContext2D, g: CanvasRenderingContext2D, t: number, TL: number) {
+    const k = ease.outCubic(prog(t, TL + 0.2, TL + 0.85));
+    if (k <= 0) return;
+    const w = 600, sc = lerp(0.92, 1, k);
+    c.save(); c.translate(540, 900); c.scale(sc, sc); c.translate(-w / 2, -w * this.logo.H / this.logo.W / 2);
+    if (k < 1) { c.filter = `blur(${(1 - k) * 12}px)`; MOTION.fast = true; }
+    drawLockup(c, this.logo, w, { alpha: k, vCol: '#92C720', lCol: TXT }); c.restore();
+    mixed(c, AR ? 'الأداء السابق لا يضمن النتائج المستقبلية' : 'Past performance does not guarantee future results', 540, 1210, 27, 500, TXT3, prog(t, TL + 0.8, TL + 1.3), 'center', 500);
   }
 
   /** Film time at which the race reaches day d (inverse of day()). */

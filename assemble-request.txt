@@ -1,3 +1,1 @@
-# <dir> <scale> <duration> <name>
-# the full reel: beats 1–6, 30.3 s
-xmas 2 30.3 VEXODA-Xmas-AR
+race 2 21.6 VEXODA-Race-AR-trial

@@ -67,7 +67,8 @@ put(TR + 0.05, 'ui_tick_1', -17, 'onset')
 # each new month: a soft tick (the month pill rolls)
 MDAY = [0, 31, 59, 90, 120, 151, 181, 212, 243, 273, 304, 334]
 for m in range(1, 12):
-    put(t_of_day(MDAY[m]), 'ui_tick_1', -27 + (2 if m in (3, 11) else 0), 'onset', fo=0.03)
+    tm = t_of_day(MDAY[m]); brk = 13.0 < tm < 20.2           # the music's break (src 16–23): the ticks carry the pulse
+    put(tm, 'ui_tick_1', (-21 if brk else -27) + (2 if m in (3, 11) else 0), 'onset', fo=0.03)
 # the three moments called out
 for d0, pan in ((27, -0.1), (118, 0.0), (338, 0.15)):
     put(t_of_day(d0), 'ui_blip_1', -18, 'onset', pan=pan)
@@ -85,6 +86,7 @@ for k in range(0, 1200):
         put(t, 'glass_hit', -24, 'onset', fo=0.4); lastT = t
     prev = L
 # the run-in to the reveal: a riser under the music's own break, the suck, THE DROP on b42
+put(TE - 7.0, 'riser_drama', -3, 'raw', off=18.9, dur=7.0, fi=1.6, fo=0.04)   # a long rise under the music's break, cut on the drop
 put(TE, 'riser_short', -17, 'peak')
 put(TE - 0.22, 'reverse_suck_1', -18, 'peak')
 put(TE, 'deep_impact', -5, 'peak')

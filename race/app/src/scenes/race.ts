@@ -218,7 +218,7 @@ function ripple(c: CanvasRenderingContext2D, t: number, t0: number, x: number, y
 // ---------------------------------------------------------------- the race layout
 const XL = 100, XR = 566;                  // the chart's x band (the heads ride the right edge: the year compresses behind them)
 const YT = 540, YB = 1370;                 // the chart's y band
-const PX = 806, PW = 300, PH = 86;         // the leaderboard column (pill centre x, width, height) — clear of the reel's right-hand buttons
+const PX = AR ? 806 : 792, PW = AR ? 300 : 334, PH = 86;   // English names are wider (Artegra Extended)         // the leaderboard column (pill centre x, width, height) — clear of the reel's right-hand buttons
 const SLOT = (i: number) => YT + 34 + i * ((YB - YT - 68) / 5);
 const WINNER = 'WTI';
 const ORDER6 = ['XAUUSD', 'BTCUSD', 'WTI', 'EURUSD', 'ETHUSD', 'USTEC'];   // the order the six pills appear in (not the result)
@@ -311,10 +311,15 @@ export default class Race extends Scene {
     const ix = AR ? cx + w / 2 - pad - d / 2 : cx - w / 2 + pad + d / 2;
     c.save(); c.globalAlpha *= al; icon(c, a.id, ix, cy, d, this.gold); c.restore();
     const nx = AR ? ix - d / 2 - h * 0.16 : ix + d / 2 + h * 0.16;
-    mixed(c, AR ? a.ar : a.en, nx, cy - h * 0.02, h * 0.34, 700, TXT, al * (o.name ?? 1), 'start');
     const vx = AR ? cx - w / 2 + pad * 1.1 : cx + w / 2 - pad * 1.1;
     const vs = money(value);
     c.save(); c.font = font(NUM(600), h * 0.3); const vw = c.measureText(vs).width; c.restore();
+    // the name fits the room between the icon and the figure (Artegra Extended is wide: «Ethereum» ran into «$64»)
+    const nm = AR ? a.ar : a.en, room = w - 2 * pad - d - h * 0.16 - vw * 1.07 - h * 0.28;
+    // English: one size for all six, fitted to the widest name (no pill with a smaller «Ethereum» than its neighbours)
+    let ns = h * 0.34; const nw = mixed(c, AR ? nm : 'Ethereum', 0, 0, ns, 700, TXT, 0);
+    if (nw > room && room > 0) ns *= room / nw;
+    mixed(c, nm, nx, cy - h * 0.02, ns, 700, TXT, al * (o.name ?? 1), 'start');
     mixed(c, vs, AR ? vx + vw / 2 : vx - vw / 2, cy + h * 0.01, h * 0.32, 600, value >= 100 ? TXT : TXT2, al, 'center', 600);
   }
 
@@ -611,9 +616,12 @@ export default class Race extends Scene {
       const s = SCR, x0 = R0.x - R0.w / 2, cy = R0.y;
       const P = (pt: number) => x0 + pt * s;
       c.save(); c.globalAlpha *= al; icon(c, a.id, P(20 + 21), cy, 42 * s, this.gold); c.restore();
-      c.save(); c.globalAlpha *= al; c.fillStyle = TXT; c.font = font('CairoV@600', 15 * s); c.textAlign = 'left'; c.textBaseline = 'middle'; c.direction = 'ltr';
+      // the Arabic build sets the UI in Cairo and right-aligns «الفوركس» under the label; the English build: Geist, «Forex» flush left
+      c.save(); c.globalAlpha *= al; c.fillStyle = TXT; c.font = font(AR ? 'CairoV@600' : 'GeistSans-600', 15 * s); c.textAlign = 'left'; c.textBaseline = 'middle'; c.direction = 'ltr';
       c.fillText(row.label, P(74), cy - 9 * s);
-      c.fillStyle = TXT3; c.font = font('CairoV@400', 12.5 * s); c.textAlign = 'right'; c.direction = 'rtl'; c.fillText(row.sub, P(171), cy + 11.5 * s);
+      c.fillStyle = TXT3; c.font = font(AR ? 'CairoV@400' : 'GeistSans-400', 12.5 * s);
+      if (AR) { c.textAlign = 'right'; c.direction = 'rtl'; c.fillText(row.sub, P(171), cy + 11.5 * s); }
+      else { c.textAlign = 'left'; c.direction = 'ltr'; c.fillText('Forex', P(74), cy + 11.5 * s); }
       // the spark: 64×28 pt, a smooth line + its 12 % fill
       const sp = row.spark, lo = Math.min(...sp), hi = Math.max(...sp), col = row.chg >= 0 ? POS : NEG;
       const X = (k: number) => P(183) + (k / (sp.length - 1)) * 64 * s, Y = (v: number) => cy + 14 * s - ((v - lo) / Math.max(1e-9, hi - lo)) * 26 * s;
@@ -656,8 +664,8 @@ export default class Race extends Scene {
       if (hA > 0) {
         c.save(); c.translate(sx + 20 * SCR, stop + 92); drawLockup(c, this.logo, 92 * SCR, { alpha: hA, vCol: '#92C720', lCol: TXT }); c.restore();
         c.save(); c.globalAlpha *= hA; c.textBaseline = 'middle';
-        c.font = font('CairoV@400', 12.5 * SCR); c.fillStyle = TXT3; c.textAlign = 'left'; c.direction = 'rtl'; c.fillText('الأسواق', sx + 20 * SCR, stop + 190);
-        c.font = font('CairoV@600', 12.5 * SCR); c.fillStyle = '#B7E36E'; c.textAlign = 'right'; c.fillText('تعديل', sx + PH0.w - 28 - 20 * SCR, stop + 190);
+        c.font = font(AR ? 'CairoV@400' : 'GeistSans-400', 12.5 * SCR); c.fillStyle = TXT3; c.textAlign = 'left'; c.direction = AR ? 'rtl' : 'ltr'; c.fillText(AR ? 'الأسواق' : 'Markets', sx + 20 * SCR, stop + 190);
+        c.font = font(AR ? 'CairoV@600' : 'GeistSans-600', 12.5 * SCR); c.fillStyle = '#B7E36E'; c.textAlign = 'right'; c.fillText(AR ? 'تعديل' : 'Edit', sx + PH0.w - 28 - 20 * SCR, stop + 190);
         c.restore();
       }
     }

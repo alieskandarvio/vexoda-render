@@ -617,9 +617,9 @@ export default class Race extends Scene {
       const P = (pt: number) => x0 + pt * s;
       c.save(); c.globalAlpha *= al; icon(c, a.id, P(20 + 21), cy, 42 * s, this.gold); c.restore();
       // the Arabic build sets the UI in Cairo and right-aligns «الفوركس» under the label; the English build: Geist, «Forex» flush left
-      c.save(); c.globalAlpha *= al; c.fillStyle = TXT; c.font = font(AR ? 'CairoV@600' : 'Geist-600', 15 * s); c.textAlign = 'left'; c.textBaseline = 'middle'; c.direction = 'ltr';
+      c.save(); c.globalAlpha *= al; c.fillStyle = TXT; c.font = font(AR ? 'CairoV@600' : 'GeistSans-600', 15 * s); c.textAlign = 'left'; c.textBaseline = 'middle'; c.direction = 'ltr';
       c.fillText(row.label, P(74), cy - 9 * s);
-      c.fillStyle = TXT3; c.font = font(AR ? 'CairoV@400' : 'Geist-400', 12.5 * s);
+      c.fillStyle = TXT3; c.font = font(AR ? 'CairoV@400' : 'GeistSans-400', 12.5 * s);
       if (AR) { c.textAlign = 'right'; c.direction = 'rtl'; c.fillText(row.sub, P(171), cy + 11.5 * s); }
       else { c.textAlign = 'left'; c.direction = 'ltr'; c.fillText('Forex', P(74), cy + 11.5 * s); }
       // the spark: 64×28 pt, a smooth line + its 12 % fill
@@ -664,8 +664,8 @@ export default class Race extends Scene {
       if (hA > 0) {
         c.save(); c.translate(sx + 20 * SCR, stop + 92); drawLockup(c, this.logo, 92 * SCR, { alpha: hA, vCol: '#92C720', lCol: TXT }); c.restore();
         c.save(); c.globalAlpha *= hA; c.textBaseline = 'middle';
-        c.font = font(AR ? 'CairoV@400' : 'Geist-400', 12.5 * SCR); c.fillStyle = TXT3; c.textAlign = 'left'; c.direction = AR ? 'rtl' : 'ltr'; c.fillText(AR ? 'الأسواق' : 'Markets', sx + 20 * SCR, stop + 190);
-        c.font = font(AR ? 'CairoV@600' : 'Geist-600', 12.5 * SCR); c.fillStyle = '#B7E36E'; c.textAlign = 'right'; c.fillText(AR ? 'تعديل' : 'Edit', sx + PH0.w - 28 - 20 * SCR, stop + 190);
+        c.font = font(AR ? 'CairoV@400' : 'GeistSans-400', 12.5 * SCR); c.fillStyle = TXT3; c.textAlign = 'left'; c.direction = AR ? 'rtl' : 'ltr'; c.fillText(AR ? 'الأسواق' : 'Markets', sx + 20 * SCR, stop + 190);
+        c.font = font(AR ? 'CairoV@600' : 'GeistSans-600', 12.5 * SCR); c.fillStyle = '#B7E36E'; c.textAlign = 'right'; c.fillText(AR ? 'تعديل' : 'Edit', sx + PH0.w - 28 - 20 * SCR, stop + 190);
         c.restore();
       }
     }

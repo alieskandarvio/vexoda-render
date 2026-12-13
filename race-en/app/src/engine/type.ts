@@ -37,6 +37,9 @@ DEFS.push({ family: 'AmiriItalic-400', file: 'Amiri-Italic.ttf' });
 DEFS.push({ family: 'AmiriItalic-700', file: 'Amiri-BoldItalic.ttf' });
 // the app's mono face (prices, tickers): Geist Mono, the same files the mobile app ships
 for (const wt of [400, 500, 600, 700]) DEFS.push({ family: `Geist-${wt}`, file: `Geist-${wt}.ttf` });
+// the app's proportional UI face (labels, «Markets», «Forex»): Geist (sans), the same files the store app ships —
+// NOT the «Geist-*» families above, which are Geist MONO
+for (const wt of [400, 500, 600, 700]) DEFS.push({ family: `GeistSans-${wt}`, file: `GeistSans-${wt}.ttf` });
 
 /** Convenience family names. */
 export const F = {

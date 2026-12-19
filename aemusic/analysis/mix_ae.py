@@ -1,7 +1,7 @@
 # The sound of «AE Music» (12-19): the music edit (Mixkit 1012 from data/audio.json's music_src0, its drop on the lime morph),
 # the voice (audio/voiceover-src.wav, placed by vo_place.py), and the effects keyed to the same events as app/src/scenes/ae.ts
 # (the logo's pieces, the waveform folding into the file, the cards, the checks, «متابعة», the morph, every flap of the board,
-# every store going live). Each bus is set to its own loudness, the music ducks under the voice, the whole is limited and
+# every store going live, and on through the stats, YouTube, the wallet, the smart link, the achievement and the logo). Each bus is set to its own loudness, the music ducks under the voice, the whole is limited and
 # normalised to −14 LUFS. Writes audio/mix.wav (48 kHz) on the film clock.
 #   python3 analysis/mix_ae.py [--trial]     (--trial: stops after the stores, with the music faded out — the first cut)
 # Effects: the Motion-as-Code kit's library (ElevenLabs SFX v2), Mixkit free sound effects, Kenney (CC0) — audio/CREDITS.txt.
@@ -123,6 +123,120 @@ for n_, t in enumerate(sorted(lives)): put(t, 'ui_blip_2', -17 + n_ * 0.4, 'onse
 put(max(lives) + 0.14, 'confirm_chime_1', -16, 'onset')                     # 8/8 منشور
 if TRIAL: put(END - 0.05, 'whoosh_soft_1', -24, 'peak', lp=5000)
 
+# ------------------------------------------------------------------ after the board (the same clock as ae.ts)
+def coin(t, note, db):
+    # a small bright coin: two bell partials, a second strike a hair later
+    for k_, (dt, f_) in enumerate([(0.0, 1.0), (0.045, 1.06)]):
+        f0 = 1650 * 2 ** (note / 12) * f_; n = int(0.5 * SR); tt = np.arange(n) / SR
+        y = (np.sin(2 * np.pi * f0 * tt) + 0.55 * np.sin(2 * np.pi * f0 * 2.76 * tt) + 0.25 * np.sin(2 * np.pi * f0 * 5.4 * tt)) * np.exp(-tt * (10 + 6 * k_)) * (1 - np.exp(-tt * 900))
+        a = int((t + dt) * SR); e = min(len(FX), a + n)
+        if e > a: FX[a:e] += (y[:e - a, None] * 10 ** ((db - 6 * k_) / 20) * 0.25).astype(np.float32)
+def pop(t, db):
+    # the confetti cannon: a short bright burst of noise
+    n = int(0.12 * SR); tt = np.arange(n) / SR
+    r = np.array([hsh(i, 11) for i in range(n)], np.float32) * 2 - 1
+    y = np.diff(r, prepend=0) * np.exp(-tt * 45) * (1 - np.exp(-tt * 2000))
+    a = int(t * SR); e = min(len(FX), a + n)
+    if e > a: FX[a:e] += (y[:e - a, None] * 10 ** (db / 20) * 0.5).astype(np.float32)
+def downbeat_after(x):
+    return next((d for d in AU['downbeats'] if d >= x), x)
+L_ = lambda li: LY[li]['start']
+wend = lambda li, wi: LY[li]['words'][wi]['end']
+if not TRIAL:
+    T3, T4, T5, T6, T7 = L_(3), L_(4), L_(5), L_(6), L_(7)
+    # «الإحصائيات» → the dark morph, landing on the downbeat of «أرقامك»
+    P3 = T3 - 0.36
+    put(max(lives) + 0.6, 'ui_tick_1', -24, 'onset', dur=0.12, rate=0.9)
+    put(P3 - 0.02, 'mouse_click_1', -11, 'onset')
+    put(P3 + 0.24, 'whoosh_cine', -17, 'peak', lp=8000)
+    put(T3, 'impact_small_1', -16, 'onset'); sub(T3, -18, 52, 0.4)
+    # the Stats screen: the block slides up, the number counts (ticks slow down with it), the bars rise, the donut
+    s1, s3, s4, s5 = w(3, 1), w(3, 3), w(3, 4), w(3, 5)
+    put(T3 + 0.02, 'paper_slide_1', -26, 'onset', dur=0.5, fo=0.2)
+    land = s3 + 0.55
+    for i in range(1, 15):
+        p_ = 1 - (1 - i / 15) ** (1 / 3)
+        put(T3 + 0.1 + p_ * (land - T3 - 0.1), 'ui_tick_1', -29 + i * 0.3, 'onset', dur=0.08, rate=1.25 + 0.02 * i, pan=0.1)
+    for i in range(30):
+        put(s1 - 0.12 + i * 0.02 + 0.06, 'key_click_1', -37, 'onset', dur=0.04, fo=0.02, rate=0.85 + i * 0.025, pan=(0.5 - i / 29) * 0.6)
+    put(s3 - 0.1, 'ui_blip_1', -22, 'onset', rate=1.2, pan=-0.3)                        # ▲ 18%
+    put(s3 - 0.28, 'air_woosh', -25, 'peak', lp=6000)                                   # the «كل المنصات» card
+    cum = 0.0
+    for i, pc in enumerate([41, 22, 17, 11, 9]):                                         # each slice of the donut closes
+        cum += pc / 100; p_ = 1 - (1 - min(cum, 0.999)) ** (1 / 3)
+        put(s3 + p_ * 0.75, 'ui_blip_2', -24 + i * 0.3, 'onset', rate=0.84 * 2 ** ([0, 4, 7, 9, 12][i] / 12), pan=0.25)
+    put(s4 - 0.05, 'whoosh_soft_1', -18, 'peak', lp=7000)                               # «في شاشة واحدة»: the pull-back
+    put(s5 + 0.55, 'card_place', -19, 'onset')                                           # … into the phone
+    # «كل الفيديوهات والمطالبات» turns coral, pressed → the coral morph, landing on the downbeat of «تعرف»
+    P4 = T4 - 0.36
+    put(P4 - 0.48, 'ui_blip_1', -25, 'onset', rate=0.9)
+    put(P4 - 0.02, 'mouse_click_1', -11, 'onset')
+    put(P4 + 0.24, 'whoosh_cine', -16, 'peak', lp=8000)
+    put(T4, 'impact_small_2', -15, 'onset'); sub(T4, -16, 50, 0.45)
+    # YouTube: the grid pops in, the scan, three matches, the card, «مطالبة», the stamp on «حقك»
+    y2, y4, y5, y6 = w(4, 2), w(4, 4), w(4, 5), w(4, 6)
+    for i in range(12): put(T4 + 0.06 + i * 0.03, 'key_click_2', -33, 'onset', dur=0.05, fo=0.02, rate=1.1 + i * 0.03, pan=((i % 3) - 1) * -0.3)
+    scanA, scanB = y2 - 0.06, y4 + 0.16
+    put(scanA, 'scan_sweep_1', -22, 'raw', dur=scanB - scanA + 0.1, fi=0.04, fo=0.25)
+    gw_ = (920 - 40) / 3; gh_ = round(gw_ * 9 / 16); top_, bot_ = 530 - 30, 530 + 4 * (gh_ + 20) + 10
+    for n_, (row, col) in enumerate([(0, 1), (2, 0), (3, 1)]):                           # thumbs 1, 6, 10
+        cy = 530 + row * (gh_ + 20) + gh_ / 2; u = (cy - top_) / (bot_ - top_)
+        pt = math.acos(1 - 2 * u) / math.pi
+        put(scanA + pt * (scanB - scanA) + 0.03, 'ui_blip_2', -16, 'onset', rate=0.9 * 2 ** ([0, 4, 7][n_] / 12), pan=(1 - col) * 0.35)
+    put(y4 - 0.03, 'ui_blip_1', -22, 'onset')                                           # «استخدامات الأغاني · 3»
+    put(y5 - 0.08, 'whoosh_soft_1', -18, 'peak', lp=7000)                               # the video comes forward
+    put(y5 + 0.16, 'card_place', -17, 'onset')
+    put(y5 + 0.26, 'mouse_click_1', -10, 'onset')                                       # «مطالبة»
+    put(y6 - 0.03, 'stamp_1', -8, 'onset'); put(y6 - 0.03, 'impact_small_1', -15, 'onset'); sub(y6, -14, 56, 0.35)
+    put(y6 + 0.32, 'ui_blip_1', -27, 'onset', rate=0.8)
+    # the sun sheet comes up on the downbeat of «أرباحك»
+    put(T5 - 0.16, 'whoosh_soft_1', -17, 'peak', lp=6500)
+    put(T5, 'card_place', -18, 'onset')
+    # the wallet: each country's row, its amount flies up, a coin as it lands in the balance
+    e1, e4 = w(5, 1), w(5, 4)
+    for i in range(6):
+        en = e1 - 0.1 + i * 0.12
+        put(en + 0.02, 'key_click_2', -32, 'onset', dur=0.05, fo=0.02, rate=1.0 + i * 0.05)
+        put(en + 0.2, 'whoosh_fast_1', -33, 'peak', lp=7000, pan=0.3)
+        coin(en + 0.5 - 0.02, [0, 2, 4, 7, 9, 12][i], -15)
+    PW_ = e4 + 0.26
+    put(e4 - 0.28, 'ui_tick_1', -24, 'onset', dur=0.12)                                 # «سحب» comes in
+    put(PW_ - 0.02, 'mouse_click_1', -10, 'onset')
+    put(PW_ + 0.4, 'reverse_suck_1', -22, 'peak', lp=7000)                              # the balance goes out
+    put(PW_ + 0.3, 'confirm_chime_1', -15, 'onset')                                     # «… في الطريق إليك.»
+    # the push to the smart link (the breakdown)
+    put(T6 - 0.12, 'whoosh_soft_1', -18, 'peak', lp=6000)
+    put(T6 - 0.3, 'paper_slide_1', -27, 'onset', dur=0.45, fo=0.2)
+    k0, k1, k2, k3 = w(6, 0), w(6, 1), w(6, 2), w(6, 3)
+    url = 'aemusi.cc/midnight-run'
+    for i in range(len(url)):                                                            # the address is typed
+        tt_ = k0 + 0.04 + (i + 1) / len(url) * (k1 + 0.24 - k0 - 0.04)
+        put(tt_, 'key_click_1' if i % 2 else 'key_click_2', -29, 'onset', dur=0.05, fo=0.02, rate=0.95 + 0.3 * hsh(i, 5), pan=(i / len(url) - 0.5) * 0.4)
+    for i in range(5): put(k2 - 0.12 + i * 0.09 + 0.1, 'ui_tick_1', -29 + i * 0.4, 'onset', dur=0.1, rate=1.0 + i * 0.06)
+    put(k3 - 0.03, 'enter_key_1', -20, 'onset'); put(k3 + 0.02, 'ui_blip_2', -19, 'onset', rate=1.25)   # copied
+    # the second drop: the cover flies into the achievement card, confetti
+    TACH = downbeat_after(wend(6, 3))
+    put(TACH - 0.02, 'reverse_impact', -14, 'peak', lp=9000)
+    put(TACH - 0.2, 'whoosh_cine', -15, 'peak')
+    put(TACH, 'deep_impact', -10, 'onset'); sub(TACH, -10, 46, 0.7); put(TACH, 'impact_small_2', -13, 'onset')
+    pop(TACH + 0.01, -12); put(TACH + 0.18, 'falling_pieces_1', -27, 'onset', fo=0.3)
+    FL = downbeat_after(LY[6]['words'][-1]['end'] - 0.05)                                 # it flips to the chart
+    put(FL - 0.02, 'impact_small_1', -14, 'onset'); pop(FL + 0.01, -14)
+    put(FL + 0.02, 'ui_blip_2', -18, 'onset', rate=1.26); put(FL + 0.18, 'falling_pieces_1', -29, 'onset', fo=0.3)
+    # the outro: the card lifts away, the cover to the middle, rings out to the world, the logo locks on the downbeat
+    o2 = w(7, 2)
+    put(T7 - 0.4, 'whoosh_soft_1', -24, 'peak', lp=5000)
+    put(T7 + 0.35, 'air_woosh', -25, 'peak', lp=6000)
+    put(o2 - 0.06, 'riser_1', -24, 'onset', dur=0.7, fo=0.3)
+    put(o2 + 0.4, 'reverse_suck_1', -19, 'peak', lp=8000)                                # the cover spins away
+    TL = downbeat_after(LY[7]['words'][-1]['end'] - 0.05); SP = TL - 0.3
+    put(SP + 0.08, 'whoosh_fast_1', -17, 'peak', pan=-0.4, lp=9000)
+    put(SP + 0.16, 'whoosh_fast_2', -18, 'peak', pan=0.4, lp=9000)
+    put(TL, 'logo_impact', -8, 'onset'); sub(TL, -11, 44, 0.8); put(TL, 'deep_impact', -15, 'onset')
+    for i in range(5): put(SP + 0.52 + i * 0.055, 'ui_tick_1', -24 + i * 0.6, 'onset', dur=0.12, rate=1.0 + i * 0.07, pan=(i - 2) * 0.12)
+    put(TL + 0.72, 'ui_blip_1', -25, 'onset', rate=0.85)                                 # the line
+    put(TL + 1.02, 'ui_blip_2', -20, 'onset', rate=1.0)                                  # aemusi.cc
+
 # ------------------------------------------------------------------ the voice
 VO = dec('audio/voiceover-src.wav', 1, t=LEN).ravel()
 VO = np.frombuffer(subprocess.run(['ffmpeg', '-v', 'error', '-f', 'f32le', '-ar', str(SR), '-ac', '1', '-i', '-', '-af',
@@ -135,6 +249,8 @@ MU = np.pad(MU, ((0, max(0, len(FX) - len(MU))), (0, 0)))[:len(FX)]
 fi = int(0.12 * SR); MU[:fi] *= np.linspace(0, 1, fi)[:, None]
 if TRIAL:
     a, b = int(END * SR), int((END + 0.6) * SR); MU[a:b] *= np.linspace(1, 0, b - a)[:, None] ** 1.6; MU[b:] = 0
+else:
+    a, b = int((D - 1.5) * SR), int((D - 0.05) * SR); MU[a:b] *= np.linspace(1, 0, b - a)[:, None] ** 1.4; MU[b:] = 0
 lvl = np.sqrt(np.convolve(VO ** 2, np.ones(int(0.03 * SR)) / int(0.03 * SR), 'same'))
 g = np.clip(lvl / 0.03, 0, 1); rel = math.exp(-1 / (0.3 * SR)); og = np.zeros_like(g); s = 0.0
 for i in range(0, len(g), 48):

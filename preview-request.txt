@@ -1,5 +1,6 @@
 # <dir> <from> <to> [scale] [samples]
-# «AE Music» promo (Arabic): the trial — the logo, «أغنيتك جاهزة؟», the upload, the lime morph on the drop, the stores board
+# «AE Music» promo (Arabic), the whole reel (32.6 s): the logo, the upload, the stores board, the stats, YouTube, the wallet,
+# the smart link, the achievement, the logo end card (9–9.75 keeps the trial's name so its old part is replaced)
 aemusic 0 1 2 6
 aemusic 1 2 2 6
 aemusic 2 3 2 6
@@ -10,3 +11,26 @@ aemusic 6 7 2 6
 aemusic 7 8 2 6
 aemusic 8 9 2 6
 aemusic 9 9.75 2 6
+aemusic 9.75 11 2 6
+aemusic 11 12 2 6
+aemusic 12 13 2 6
+aemusic 13 14 2 6
+aemusic 14 15 2 6
+aemusic 15 16 2 6
+aemusic 16 17 2 6
+aemusic 17 18 2 6
+aemusic 18 19 2 6
+aemusic 19 20 2 6
+aemusic 20 21 2 6
+aemusic 21 22 2 6
+aemusic 22 23 2 6
+aemusic 23 24 2 6
+aemusic 24 25 2 6
+aemusic 25 26 2 6
+aemusic 26 27 2 6
+aemusic 27 28 2 6
+aemusic 28 29 2 6
+aemusic 29 30 2 6
+aemusic 30 31 2 6
+aemusic 31 32 2 6
+aemusic 32 32.6 2 6

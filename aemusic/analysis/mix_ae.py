@@ -99,7 +99,7 @@ put(PRESS - 0.02, 'mouse_click_1', -10, 'onset')                            # «
 put(DROP - 0.02, 'reverse_impact', -14, 'peak', lp=9000)                    # into the drop
 put(PRESS + 0.16, 'whoosh_cine', -14, 'peak')                               # the lime morph
 put(DROP, 'deep_impact', -10, 'onset'); sub(DROP, -10, 48, 0.7)
-put(DROP, 'impact_small_2', -13, 'onset')                                  # the mid punch (phone speakers have no sub)
+put(DROP, 'impact_small_2', -15, 'onset')                                  # the mid punch (phone speakers have no sub)
 # the board: every flap of every row, the settle of each letter, and a rising note as each store goes live
 STORES = ['SPOTIFY', 'APPLE MUSIC', 'ANGHAMI', 'YOUTUBE MUSIC', 'AMAZON MUSIC', 'DEEZER', 'TIDAL', 'BOOMPLAY']
 w0 = w(2, 0)
@@ -120,7 +120,7 @@ for r, name in enumerate(STORES):
     lives.append(t0 + 0.22 + len(name) * 0.032 + 0.08)
 NOTES = [0, 2, 4, 7, 9, 12, 14, 16]                                          # major pentatonic, up in the order they go live
 for n_, t in enumerate(sorted(lives)): put(t, 'ui_blip_2', -17 + n_ * 0.4, 'onset', rate=2 ** (NOTES[n_] / 12) * 0.84)
-put(max(lives) + 0.14, 'confirm_chime_1', -16, 'onset')                     # 8/8 منشور
+put(max(lives) + 0.14, 'confirm_chime_1', -14, 'onset')                     # 8/8 منشور
 if TRIAL: put(END - 0.05, 'whoosh_soft_1', -24, 'peak', lp=5000)
 
 # ------------------------------------------------------------------ after the board (the same clock as ae.ts)
@@ -156,9 +156,9 @@ if not TRIAL:
     land = s3 + 0.55
     for i in range(1, 15):
         p_ = 1 - (1 - i / 15) ** (1 / 3)
-        put(T3 + 0.1 + p_ * (land - T3 - 0.1), 'ui_tick_1', -29 + i * 0.3, 'onset', dur=0.08, rate=1.25 + 0.02 * i, pan=0.1)
-    for i in range(30):
-        put(s1 - 0.12 + i * 0.02 + 0.06, 'key_click_1', -37, 'onset', dur=0.04, fo=0.02, rate=0.85 + i * 0.025, pan=(0.5 - i / 29) * 0.6)
+        put(T3 + 0.1 + p_ * (land - T3 - 0.1), 'ui_tick_1', -31 + i * 0.3, 'onset', dur=0.08, rate=1.25 + 0.02 * i, pan=0.1)
+    for i in range(0, 30, 2):
+        put(s1 - 0.12 + i * 0.02 + 0.06, 'key_click_1', -39, 'onset', dur=0.04, fo=0.02, rate=0.85 + i * 0.025, pan=(0.5 - i / 29) * 0.6)
     put(s3 - 0.1, 'ui_blip_1', -22, 'onset', rate=1.2, pan=-0.3)                        # ▲ 18%
     put(s3 - 0.28, 'air_woosh', -25, 'peak', lp=6000)                                   # the «كل المنصات» card
     cum = 0.0
@@ -187,7 +187,7 @@ if not TRIAL:
     put(y5 - 0.08, 'whoosh_soft_1', -18, 'peak', lp=7000)                               # the video comes forward
     put(y5 + 0.16, 'card_place', -17, 'onset')
     put(y5 + 0.26, 'mouse_click_1', -10, 'onset')                                       # «مطالبة»
-    put(y6 - 0.03, 'stamp_1', -8, 'onset'); put(y6 - 0.03, 'impact_small_1', -15, 'onset'); sub(y6, -14, 56, 0.35)
+    put(y6 - 0.03, 'stamp_1', -10, 'onset'); put(y6 - 0.03, 'impact_small_1', -16, 'onset'); sub(y6, -17, 56, 0.35)
     put(y6 + 0.32, 'ui_blip_1', -27, 'onset', rate=0.8)
     # the sun sheet comes up on the downbeat of «أرباحك»
     put(T5 - 0.16, 'whoosh_soft_1', -17, 'peak', lp=6500)
@@ -212,7 +212,7 @@ if not TRIAL:
     for i in range(len(url)):                                                            # the address is typed
         tt_ = k0 + 0.04 + (i + 1) / len(url) * (k1 + 0.24 - k0 - 0.04)
         put(tt_, 'key_click_1' if i % 2 else 'key_click_2', -29, 'onset', dur=0.05, fo=0.02, rate=0.95 + 0.3 * hsh(i, 5), pan=(i / len(url) - 0.5) * 0.4)
-    for i in range(5): put(k2 - 0.12 + i * 0.09 + 0.1, 'ui_tick_1', -29 + i * 0.4, 'onset', dur=0.1, rate=1.0 + i * 0.06)
+    for i in range(5): put(k2 - 0.12 + i * 0.09 + 0.1, 'ui_tick_1', -24 + i * 0.4, 'onset', dur=0.1, rate=1.0 + i * 0.06)
     put(k3 - 0.03, 'enter_key_1', -20, 'onset'); put(k3 + 0.02, 'ui_blip_2', -19, 'onset', rate=1.25)   # copied
     # the second drop: the cover flies into the achievement card, confetti
     TACH = downbeat_after(wend(6, 3))

@@ -18,6 +18,13 @@ type Meta = { title: string; artist: string; songStart: number; songLength: numb
 type Bars = { fps: number; n: number; frames: number[][] };
 
 const isAr = (s: string) => /[؀-ۿ]/.test(s);
+// 12-21 A name in both scripts (e.g. «Almas الماس», typed in one field) reads the way the stores and the app show it:
+// the line runs the way its first letter reads, and each word keeps its own face (English letters in Mona, Arabic in
+// Kufi / Plex). Names in one script draw exactly as before.
+const dirOf = (s: string): CanvasDirection => (/^[^\p{L}]*\p{Script=Arabic}/u.test(s) ? 'rtl' : 'ltr');
+const mixed = (s: string) => isAr(s) && /\p{Script=Latin}/u.test(s);
+/** One face, or 'A|B': B fills in the letters A has no glyph for (Mona has no Arabic, so Arabic comes from B). */
+const fontOf = (fam: string, size: number) => (fam.includes('|') ? `${size}px ${fam.split('|').map((f) => `"${f}"`).join(', ')}` : font(fam, size));
 const mmss = (s: number) => `${Math.floor(Math.max(0, s) / 60)}:${String(Math.floor(Math.max(0, s) % 60)).padStart(2, '0')}`;
 
 // ---------------------------------------------------------------- layout (logical px)
@@ -43,15 +50,15 @@ function txt(c: CanvasRenderingContext2D, s: string, x: number, y: number, size:
   if ((o.alpha ?? 1) <= 0) return;
   c.save();
   c.globalAlpha *= o.alpha ?? 1;
-  c.font = font(fam, size); c.fillStyle = col;
+  c.font = fontOf(fam, size); c.fillStyle = col;
   c.textAlign = o.align ?? 'center'; c.textBaseline = 'middle';
-  c.direction = isAr(s) ? 'rtl' : 'ltr';
+  c.direction = dirOf(s);
   if (o.track) c.letterSpacing = `${o.track}px`;
   c.fillText(s, x, y);
   c.restore();
 }
 function tw(c: CanvasRenderingContext2D, s: string, size: number, fam: string, track = 0) {
-  c.save(); c.font = font(fam, size); c.direction = isAr(s) ? 'rtl' : 'ltr'; if (track) c.letterSpacing = `${track}px`;
+  c.save(); c.font = fontOf(fam, size); c.direction = dirOf(s); if (track) c.letterSpacing = `${track}px`;
   const w = c.measureText(s).width; c.restore(); return w;
 }
 /** The largest size (down to `min`) at which `s` fits in `maxW`. */
@@ -213,10 +220,10 @@ export default class Reel extends Scene {
     c.drawImage(this.cover, COVER.x, COVER.y, COVER.s, COVER.s); c.restore();
     rr(c, COVER.x + 0.5, COVER.y + 0.5, COVER.s - 1, COVER.s - 1, 26); c.strokeStyle = 'rgba(255,255,255,0.10)'; c.lineWidth = 1; c.stroke();
 
-    // the title and the artist, as the artist wrote them
-    const tf = isAr(M.title) ? 'KufiAr-800' : 'AEMona-700';
-    txt(c, M.title, W / 2, Y.title, fit(c, M.title, isAr(M.title) ? 54 : 58, tf, COVER.s), tf, C.white);
-    const af = isAr(M.artist) ? 'PlexAr-500' : 'AEMona-500';
+    // the title and the artist, as the artist wrote them (a name in both scripts: see dirOf / mixed above)
+    const tf = mixed(M.title) ? 'AEMona-700|KufiAr-800' : isAr(M.title) ? 'KufiAr-800' : 'AEMona-700';
+    txt(c, M.title, W / 2, Y.title, fit(c, M.title, dirOf(M.title) === 'rtl' ? 54 : 58, tf, COVER.s), tf, C.white);
+    const af = mixed(M.artist) ? 'AEMona-500|PlexAr-500' : isAr(M.artist) ? 'PlexAr-500' : 'AEMona-500';
     txt(c, M.artist, W / 2, Y.artist, fit(c, M.artist, 32, af, COVER.s, 22), af, C.muted);
 
     // the sound bars, moving with the song: mirrored, the bass in the middle, a little taller there

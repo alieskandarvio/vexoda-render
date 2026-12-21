@@ -1,0 +1,157 @@
+# AE Music's automatic release reels (12-21). The AE Music server uploads one job's inputs, encrypted, to the
+# «aereel-jobs» release as <job>.in.enc (the song, its cover, meta.json with the title and the artist) and starts this
+# workflow with the job's id:
+#   prep      picks the 15 s (the artist's preview start, else the song's first big hit) and analyses them
+#             (aereel/analysis/job_prep.py)
+#   render    the plate (aereel/app/src/scenes/reel.ts) in 5 parts of 3 s, in parallel, 1080x1920 @ 60
+#   assemble  one MP4 with the sound + a poster frame → <job>.out.enc in the same release
+# Everything that leaves a runner is encrypted with ASSETS_KEY: the repo, its artifacts and its logs are public, and
+# the songs are not out yet. Nothing here prints a title or an artist. The server downloads the result and deletes
+# both files; a failed or cancelled run leaves <job>.fail instead.
+name: aereel-job
+
+on:
+  workflow_dispatch:
+    inputs:
+      job:
+        description: job id (from the AE Music server)
+        required: true
+        type: string
+
+run-name: aereel ${{ inputs.job }}
+
+permissions:
+  contents: write
+
+defaults:
+  run:
+    shell: bash
+
+env:
+  JOB: ${{ inputs.job }}
+
+jobs:
+  prep:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: check the job id
+        run: '[[ "$JOB" =~ ^[a-z0-9-]{6,80}$ ]] || { echo "bad job id"; exit 1; }'
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            /aereel/analysis/
+            /ci/
+          sparse-checkout-cone-mode: false
+      - name: pick the part and analyse it
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ASSETS_KEY: ${{ secrets.ASSETS_KEY }}
+        run: |
+          bash ci/ffmpeg.sh
+          python3 -m venv /tmp/py && /tmp/py/bin/pip install --quiet numpy
+          mkdir -p job
+          gh release download aereel-jobs -p "$JOB.in.enc" -O job.enc -R "$GITHUB_REPOSITORY"
+          openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -pass env:ASSETS_KEY < job.enc | tar -C job -xf -
+          rm job.enc
+          /tmp/py/bin/python aereel/analysis/job_prep.py job
+          cp job/out.json aereel/out.json
+          tar -C aereel -cf - app/public/reel audio data out.json \
+            | openssl enc -aes-256-cbc -pbkdf2 -iter 200000 -salt -pass env:ASSETS_KEY > prep.enc
+      - uses: actions/upload-artifact@v4
+        with:
+          name: prep
+          path: prep.enc
+          retention-days: 1
+
+  render:
+    needs: prep
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    name: render ${{ matrix.a }}-${{ matrix.z }}
+    strategy:
+      fail-fast: true
+      matrix:
+        include:
+          - { a: 0, z: 3 }
+          - { a: 3, z: 6 }
+          - { a: 6, z: 9 }
+          - { a: 9, z: 12 }
+          - { a: 12, z: 15 }
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            /aereel/
+            /assets/aereel.tgz.enc.*
+            /ci/
+          sparse-checkout-cone-mode: false
+      - uses: oven-sh/setup-bun@v2
+      - uses: actions/download-artifact@v4
+        with:
+          name: prep
+      - name: render
+        env:
+          ASSETS_KEY: ${{ secrets.ASSETS_KEY }}
+          A: ${{ matrix.a }}
+          Z: ${{ matrix.z }}
+        run: |
+          bash ci/ffmpeg.sh
+          cat assets/aereel.tgz.enc.part-* | openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -pass env:ASSETS_KEY | tar -C aereel -xzf -
+          openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -pass env:ASSETS_KEY < prep.enc | tar -C aereel -xf -
+          cd aereel/app && (bun install --frozen-lockfile >/dev/null 2>&1 || bun install >/dev/null)
+          bun scripts/render.ts video --from $A --to $Z --fps 60 --scale 1 --samples 2 --shutter 0.5 --crf 12 --noaudio \
+            --chrome /usr/bin/google-chrome --out "$GITHUB_WORKSPACE/seg.mp4" 2>&1 | grep -v -i "title\|artist" | tail -6
+          cd "$GITHUB_WORKSPACE"
+          ffprobe -v error -show_entries stream=width,height:format=duration -of compact seg.mp4
+          openssl enc -aes-256-cbc -pbkdf2 -iter 200000 -salt -pass env:ASSETS_KEY < seg.mp4 > "seg-$A.enc"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: seg-${{ matrix.a }}
+          path: seg-${{ matrix.a }}.enc
+          retention-days: 1
+
+  assemble:
+    needs: render
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: /ci/
+          sparse-checkout-cone-mode: false
+      - uses: actions/download-artifact@v4
+        with:
+          path: art
+          merge-multiple: true
+      - name: join, sound, poster
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ASSETS_KEY: ${{ secrets.ASSETS_KEY }}
+        run: |
+          bash ci/ffmpeg.sh
+          DEC="openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -pass env:ASSETS_KEY"
+          mkdir p && $DEC < art/prep.enc | tar -C p -xf -
+          for a in 0 3 6 9 12; do $DEC < art/seg-$a.enc > seg-$a.mp4; echo "file 'seg-$a.mp4'" >> list.txt; done
+          C="-color_primaries bt709 -color_trc bt709 -colorspace bt709"
+          ffmpeg -v error -y -f concat -safe 0 -i list.txt -i p/audio/mix.wav -map 0:v -map 1:a -t 15 \
+            -c:v libx264 -preset slow -b:v 12M -maxrate 16M -bufsize 24M -profile:v high -level:v 4.2 -pix_fmt yuv420p -r 60 $C \
+            -c:a aac -b:a 256k -ar 48000 -movflags +faststart reel.mp4
+          AT=$(python3 -c "import json; print(json.load(open('p/out.json'))['hitMs'] / 1000 + 0.8)")
+          ffmpeg -v error -y -ss "$AT" -i reel.mp4 -frames:v 1 -vf scale=720:-2:flags=lanczos -q:v 3 poster.jpg
+          cp p/out.json out.json
+          ffprobe -v error -show_entries stream=width,height,bit_rate:format=duration,size -of compact reel.mp4
+          tar -cf - reel.mp4 poster.jpg out.json | openssl enc -aes-256-cbc -pbkdf2 -iter 200000 -salt -pass env:ASSETS_KEY > "$JOB.out.enc"
+          gh release upload aereel-jobs "$JOB.out.enc" --clobber -R "$GITHUB_REPOSITORY"
+
+  failed:
+    needs: [prep, render, assemble]
+    if: failure() || cancelled()
+    runs-on: ubuntu-latest
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          [[ "$JOB" =~ ^[a-z0-9-]{6,80}$ ]] || exit 0
+          echo failed > "$JOB.fail"
+          gh release upload aereel-jobs "$JOB.fail" --clobber -R "$GITHUB_REPOSITORY"

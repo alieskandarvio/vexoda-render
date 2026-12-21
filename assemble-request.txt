@@ -1,3 +1,3 @@
 # <dir> <scale> <duration> <name>
-# «AE Music» promo, the whole Arabic reel (32.6 s)
-aemusic 2 32.6 AE-Music-AR
+# AE Music release reel, test (15 s)
+aereel 1 15 AE-Reel-Test

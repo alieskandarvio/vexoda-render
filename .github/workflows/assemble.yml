@@ -2,6 +2,7 @@
 # audio/mix.wav under them and encode the deliverables, uploaded to the «final» release:
 #   <name>-4K.mp4      2160x3840 @ 60, crf 16 capped at 68 Mb/s (YouTube's 2160p60 top)   ← YouTube
 #   <name>-1080.mp4    1080x1920 @ 60, ~20 Mb/s                                             ← Instagram / Facebook / TikTok
+#   <name>-phone.mp4   1080x1920 @ 60, ~8 Mb/s: small enough to send to a phone (the chat's limit is 30 MiB)
 # assemble-request.txt: "<dir> <scale> <duration> <name>"
 name: assemble
 
@@ -49,5 +50,7 @@ jobs:
           WH=$(ffprobe -v error -select_streams v:0 -show_entries stream=width,height -of csv=p=0:s=x $NAME-4K.mp4); SC=1080:1920; [ "${WH%x*}" -gt "${WH#*x}" ] && SC=1920:1080   # landscape masters (the podcast) stay landscape
           ffmpeg -v error -y -i $NAME-4K.mp4 -vf scale=$SC:flags=lanczos -c:v libx264 -preset slow -b:v 20M -maxrate 24M -bufsize 40M -profile:v high -pix_fmt yuv420p $C \
             -c:a aac -b:a 256k -ar 48000 -movflags +faststart $NAME-1080.mp4
-          for f in $NAME-4K.mp4 $NAME-1080.mp4; do ffprobe -v error -show_entries stream=width,height,bit_rate:format=duration,size -of compact $f; done
-          gh release upload final $NAME-4K.mp4 $NAME-1080.mp4 --clobber -R "$GITHUB_REPOSITORY"
+          ffmpeg -v error -y -i $NAME-4K.mp4 -vf scale=$SC:flags=lanczos -c:v libx264 -preset slow -b:v 8M -maxrate 9M -bufsize 16M -profile:v high -pix_fmt yuv420p $C \
+            -c:a aac -b:a 192k -ar 48000 -movflags +faststart $NAME-phone.mp4
+          for f in $NAME-4K.mp4 $NAME-1080.mp4 $NAME-phone.mp4; do ffprobe -v error -show_entries stream=width,height,bit_rate:format=duration,size -of compact $f; done
+          gh release upload final $NAME-4K.mp4 $NAME-1080.mp4 $NAME-phone.mp4 --clobber -R "$GITHUB_REPOSITORY"

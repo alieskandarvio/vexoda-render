@@ -125,8 +125,9 @@ export default class Reel extends Scene {
     const img = new Image(); img.src = 'reel/cover.jpg'; await img.decode();
     // the sharp cover at 2x its size on screen, resampled once with the browser's best filter
     this.cover = await createImageBitmap(img, { resizeWidth: COVER.s * 2, resizeHeight: COVER.s * 2, resizeQuality: 'high' });
-    this.bg = blurred(img, 540, 960, 30, 'saturate(1.2) brightness(1.05)');
-    this.glass = blurred(img, 540, 960, 44, 'saturate(1.3) brightness(1.45)');
+    // the cover's own colours, kept quiet: no orange haze behind the glass
+    this.bg = blurred(img, 540, 960, 30, 'saturate(0.9) brightness(0.8)');
+    this.glass = blurred(img, 540, 960, 44, 'saturate(0.8) brightness(1.05)');
   }
 
   /** The bars at time t (0..1 each), between the analysed frames. */
@@ -170,12 +171,12 @@ export default class Reel extends Scene {
       // the frosted glass: the same background, blurred more and lighter, seen through the card
       c.save(); rr(c, k.x, k.y, k.w, k.h, k.r); c.clip();
       c.save(); bgT(); c.drawImage(this.glass, 0, 0, W, H); c.restore();
-      c.fillStyle = 'rgba(255,255,255,0.06)'; c.fillRect(k.x, k.y, k.w, k.h);
+      c.fillStyle = 'rgba(16,16,16,0.42)'; c.fillRect(k.x, k.y, k.w, k.h);   // smoked glass, not coloured
       const hl = c.createLinearGradient(0, k.y, 0, k.y + k.h * 0.35);
-      hl.addColorStop(0, 'rgba(255,255,255,0.10)'); hl.addColorStop(1, 'rgba(255,255,255,0)');
+      hl.addColorStop(0, 'rgba(255,255,255,0.08)'); hl.addColorStop(1, 'rgba(255,255,255,0)');
       c.fillStyle = hl; c.fillRect(k.x, k.y, k.w, k.h);
       c.restore();
-      rr(c, k.x + 1, k.y + 1, k.w - 2, k.h - 2, k.r); c.strokeStyle = 'rgba(255,255,255,0.18)'; c.lineWidth = 2; c.stroke();
+      rr(c, k.x + 1, k.y + 1, k.w - 2, k.h - 2, k.r); c.strokeStyle = 'rgba(255,255,255,0.16)'; c.lineWidth = 2; c.stroke();
 
       // what the player holds moves with the card
       c.translate(ccx, ccy + cy0); c.scale(cs, cs); c.translate(-ccx, -ccy);
@@ -218,11 +219,13 @@ export default class Reel extends Scene {
     const af = isAr(M.artist) ? 'PlexAr-500' : 'AEMona-500';
     txt(c, M.artist, W / 2, Y.artist, fit(c, M.artist, 32, af, COVER.s, 22), af, C.muted);
 
-    // the sound bars, moving with the song
-    const v = this.barsAt(t), n = v.length, bw = 9, gap = 9, x0 = W / 2 - (n * (bw + gap) - gap) / 2;
+    // the sound bars, moving with the song: mirrored, the bass in the middle, a little taller there
+    const half = this.barsAt(t), v = [...half.slice().reverse(), ...half], n = v.length;
+    const bw = 9, gap = 9, x0 = W / 2 - (n * (bw + gap) - gap) / 2;
     c.fillStyle = C.lime;
     for (let i = 0; i < n; i++) {
-      const h = 6 + v[i]! * 46;
+      const hump = 0.5 + 0.5 * Math.sin((Math.PI * (i + 0.5)) / n);
+      const h = 6 + v[i]! * 60 * hump;
       rr(c, x0 + i * (bw + gap), Y.bars - h / 2, bw, h, bw / 2); c.fill();
     }
 

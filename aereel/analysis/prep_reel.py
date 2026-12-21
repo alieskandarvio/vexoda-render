@@ -106,17 +106,21 @@ def main():
     }
     (ROOT / "data" / "audio.json").write_text(json.dumps(audio))
 
-    # ---- the player's bars (60 fps, log-spaced bands, each band on its own scale so every bar moves)
-    fps, nb = 60, 30
+    # ---- the player's bars (60 fps). 15 log-spaced bands, bass first; the plate mirrors them (bass in the middle).
+    # Each band is scaled to its own range in dB (its 20th..99.5th percentile), so every bar moves, and the song's
+    # loudness rides on top, so a quiet part stays low.
+    fps, nb = 60, 15
     S60 = stft_mag(x, SR // fps)
-    edges = np.geomspace(55, 11000, nb + 1)
+    edges = np.geomspace(50, 10000, nb + 1)
     loud = norm(np.sqrt((S60 ** 2).mean(axis=1)), 99)
     bars = []
     for b in range(nb):
         m = (freqs >= edges[b]) & (freqs < edges[b + 1])
         v = S60[:, m].mean(axis=1) if m.any() else np.zeros(len(S60), np.float32)
-        v = norm(np.log1p(v * 40), 97) ** 1.6
-        bars.append(smooth(v * (0.35 + 0.65 * loud), fps))
+        db = 20 * np.log10(v + 1e-6)
+        lo, hi = np.percentile(db, 20), np.percentile(db, 99.5)
+        v = np.clip((db - lo) / max(hi - lo, 1e-3), 0, 1) ** 1.25
+        bars.append(smooth(v * (0.3 + 0.7 * loud), fps, 0.015, 0.12))
     B = np.stack(bars, axis=1)
     (ROOT / "data" / "bars.json").write_text(json.dumps({"fps": fps, "n": nb, "frames": [[round(float(v), 3) for v in row] for row in B]}))
     (ROOT / "data" / "lyrics.json").write_text(json.dumps({"source": "none", "lines": []}))

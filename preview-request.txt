@@ -1,5 +1,5 @@
 # <dir> <from> <to> [scale] [samples]
-# AE Music release reel (test, 15 s, song from the encrypted bundle): four quick looks (x2, a few frames) + the whole reel in 1 s parts (x1)
+# AE Music release reel (test v2, 15 s: smoked glass, mirrored bars): four quick looks (x2, a few frames) + the whole reel in 1 s parts (x1)
 aereel 0.5 0.6 2 1
 aereel 1.45 1.55 2 1
 aereel 7 7.1 2 1

@@ -1,0 +1,33 @@
+{
+ "lang": "ar",
+ "P": 0.6725,
+ "S0": 4.04,
+ "duration": 8.6,
+ "hits": [
+  1.301,
+  3.971,
+  6.635,
+  6.96,
+  8.975,
+  10.629,
+  12.075,
+  14.292,
+  17.299
+ ],
+ "music": "Mixkit 270 «Shark Thank» (Arulo, Orchestral Hybrid, Mixkit free licence), 89 BPM; film 0 = src 4.04; booms (low hits) at film 1.301 3.971 6.635 6.960 8.975 10.629 12.075 14.292, THE DROP (the crack) at film 17.299 (src 21.339) after a near-silence from film 16.0",
+ "caps": [
+  {
+   "id": "c1",
+   "t0": 1.251,
+   "t1": 3.721,
+   "l1": "الرافعة…",
+   "l2": "أقوى أداةٍ في التداول.",
+   "t2": 1.871
+  }
+ ],
+ "labels": {
+  "base": "رأس المال",
+  "cargo": "حجم الصفقة",
+  "arm": "الرافعة"
+ }
+}

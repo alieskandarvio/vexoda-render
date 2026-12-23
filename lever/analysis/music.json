@@ -1,0 +1,9 @@
+{
+ "id": "270",
+ "src": "/root/lever-reel-20261223/music/m270.mp3",
+ "S0": 4.04,
+ "P": 0.6725,
+ "note": "Mixkit 270 «Shark Thank» (Arulo, Orchestral Hybrid, Mixkit free licence), 89 BPM; film 0 = src 4.04; booms (low hits) at film 1.301 3.971 6.635 6.960 8.975 10.629 12.075 14.292, THE DROP (the crack) at film 17.299 (src 21.339) after a near-silence from film 16.0",
+ "hits": [1.301, 3.971, 6.635, 6.960, 8.975, 10.629, 12.075, 14.292, 17.299],
+ "D_trial": 8.6
+}

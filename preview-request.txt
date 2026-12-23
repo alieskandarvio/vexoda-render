@@ -1,22 +1,22 @@
 # <dir> <from> <to> [scale] [samples]
-# «الرافعة» full reel (31.4 s, AR): stress map, crack, rewind, stop loss, the app, the lockup; 4K, 6 samples
-lever31 0 1.6 2 6
-lever31 1.6 3.2 2 6
-lever31 3.2 4.8 2 6
-lever31 4.8 6.4 2 6
-lever31 6.4 8 2 6
-lever31 8 9.6 2 6
-lever31 9.6 11.2 2 6
-lever31 11.2 12.8 2 6
-lever31 12.8 14.4 2 6
-lever31 14.4 16 2 6
-lever31 16 17.6 2 6
-lever31 17.6 19.2 2 6
-lever31 19.2 20.8 2 6
-lever31 20.8 22.4 2 6
-lever31 22.4 24 2 6
-lever31 24 25.6 2 6
-lever31 25.6 27.2 2 6
-lever31 27.2 28.8 2 6
-lever31 28.8 30.4 2 6
-lever31 30.4 31.4 2 6
+# «الرافعة» English edition (31.4 s): same plates, English text + the English app capture; 4K, 6 samples
+lever31-en 0 1.6 2 6
+lever31-en 1.6 3.2 2 6
+lever31-en 3.2 4.8 2 6
+lever31-en 4.8 6.4 2 6
+lever31-en 6.4 8 2 6
+lever31-en 8 9.6 2 6
+lever31-en 9.6 11.2 2 6
+lever31-en 11.2 12.8 2 6
+lever31-en 12.8 14.4 2 6
+lever31-en 14.4 16 2 6
+lever31-en 16 17.6 2 6
+lever31-en 17.6 19.2 2 6
+lever31-en 19.2 20.8 2 6
+lever31-en 20.8 22.4 2 6
+lever31-en 22.4 24 2 6
+lever31-en 24 25.6 2 6
+lever31-en 25.6 27.2 2 6
+lever31-en 27.2 28.8 2 6
+lever31-en 28.8 30.4 2 6
+lever31-en 30.4 31.4 2 6

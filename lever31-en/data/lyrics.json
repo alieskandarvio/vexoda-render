@@ -1,0 +1,210 @@
+{
+ "source": "plan.py (captions on the music hits)",
+ "lines": [
+  {
+   "text": "Leverage… the most powerful tool in trading.",
+   "start": 1.251,
+   "end": 3.721,
+   "words": [
+    {
+     "w": "Leverage…",
+     "start": 1.251,
+     "end": 1.551
+    },
+    {
+     "w": "the",
+     "start": 1.321,
+     "end": 1.621
+    },
+    {
+     "w": "most",
+     "start": 1.391,
+     "end": 1.691
+    },
+    {
+     "w": "powerful",
+     "start": 1.461,
+     "end": 1.761
+    },
+    {
+     "w": "tool",
+     "start": 1.531,
+     "end": 1.831
+    },
+    {
+     "w": "in",
+     "start": 1.601,
+     "end": 1.901
+    },
+    {
+     "w": "trading.",
+     "start": 1.671,
+     "end": 1.971
+    }
+   ]
+  },
+  {
+   "text": "A 0.5% move against you… × 200 = the whole account.",
+   "start": 14.242,
+   "end": 16.95,
+   "words": [
+    {
+     "w": "A",
+     "start": 14.242,
+     "end": 14.542
+    },
+    {
+     "w": "0.5%",
+     "start": 14.312,
+     "end": 14.612
+    },
+    {
+     "w": "move",
+     "start": 14.382,
+     "end": 14.682
+    },
+    {
+     "w": "against",
+     "start": 14.452,
+     "end": 14.752
+    },
+    {
+     "w": "you…",
+     "start": 14.522,
+     "end": 14.822
+    },
+    {
+     "w": "×",
+     "start": 14.592,
+     "end": 14.892
+    },
+    {
+     "w": "200",
+     "start": 14.662,
+     "end": 14.962
+    },
+    {
+     "w": "=",
+     "start": 14.732,
+     "end": 15.032
+    },
+    {
+     "w": "the",
+     "start": 14.802,
+     "end": 15.102
+    },
+    {
+     "w": "whole",
+     "start": 14.872,
+     "end": 15.172
+    },
+    {
+     "w": "account.",
+     "start": 14.942,
+     "end": 15.242
+    }
+   ]
+  },
+  {
+   "text": "Leverage multiplies force… …both ways.",
+   "start": 17.599,
+   "end": 19.75,
+   "words": [
+    {
+     "w": "Leverage",
+     "start": 17.599,
+     "end": 17.899
+    },
+    {
+     "w": "multiplies",
+     "start": 17.669,
+     "end": 17.969
+    },
+    {
+     "w": "force…",
+     "start": 17.739,
+     "end": 18.039
+    },
+    {
+     "w": "…both",
+     "start": 17.809,
+     "end": 18.109
+    },
+    {
+     "w": "ways.",
+     "start": 17.879,
+     "end": 18.179
+    }
+   ]
+  },
+  {
+   "text": "A stop loss… the safety valve.",
+   "start": 21.651,
+   "end": 26.492,
+   "words": [
+    {
+     "w": "A",
+     "start": 21.651,
+     "end": 21.951
+    },
+    {
+     "w": "stop",
+     "start": 21.721,
+     "end": 22.021
+    },
+    {
+     "w": "loss…",
+     "start": 21.791,
+     "end": 22.091
+    },
+    {
+     "w": "the",
+     "start": 21.861,
+     "end": 22.161
+    },
+    {
+     "w": "safety",
+     "start": 21.931,
+     "end": 22.231
+    },
+    {
+     "w": "valve.",
+     "start": 22.001,
+     "end": 22.301
+    }
+   ]
+  },
+  {
+   "text": "Build your trade to hold.",
+   "start": 27.042,
+   "end": 29.037,
+   "words": [
+    {
+     "w": "Build",
+     "start": 27.042,
+     "end": 27.342
+    },
+    {
+     "w": "your",
+     "start": 27.112,
+     "end": 27.412
+    },
+    {
+     "w": "trade",
+     "start": 27.182,
+     "end": 27.482
+    },
+    {
+     "w": "to",
+     "start": 27.252,
+     "end": 27.552
+    },
+    {
+     "w": "hold.",
+     "start": 27.322,
+     "end": 27.622
+    }
+   ]
+  }
+ ]
+}

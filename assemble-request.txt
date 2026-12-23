@@ -1,3 +1,3 @@
 # <dir> <scale> <duration> <name>
-# «الرافعة» full reel (31.4 s, AR)
-lever31 2 31.4 VEXODA-Lever-AR
+# «Leverage» English edition (31.4 s)
+lever31-en 2 31.4 VEXODA-Lever-EN

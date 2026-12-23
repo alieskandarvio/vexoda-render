@@ -56,9 +56,9 @@ const XRAY_V = /* glsl */ `
 #include <clipping_planes_pars_vertex>
 varying vec3 vN; varying vec3 vV;
 void main() {
-  vec4 mv = modelViewMatrix * vec4(position, 1.0);
-  vN = normalize(normalMatrix * normal); vV = normalize(-mv.xyz);
-  gl_Position = projectionMatrix * mv;
+  vec4 mvPosition = modelViewMatrix * vec4(position, 1.0);
+  vN = normalize(normalMatrix * normal); vV = normalize(-mvPosition.xyz);
+  gl_Position = projectionMatrix * mvPosition;
   #include <clipping_planes_vertex>
 }`;
 const XRAY_F = /* glsl */ `
@@ -68,7 +68,7 @@ uniform vec3 col; uniform float k;
 varying vec3 vN; varying vec3 vV;
 void main() {
   #include <clipping_planes_fragment>
-  float f = pow(1.0 - abs(dot(normalize(vN), normalize(vV))), 2.6);
+  float f = pow(1.0 - abs(dot(normalize(vN), normalize(vV))), 4.0);
   gl_FragColor = vec4(col * f * k, 0.0);
 }`;
 
@@ -83,7 +83,6 @@ export default class Lever extends Scene {
   parts = {} as Record<Name, Part>;
   lineMats: LineMaterial[] = [];
   solidMats: THREE.Material[] = [];
-  xrayMat!: THREE.ShaderMaterial;
   scanU = { value: -10 };
   gridMat!: THREE.ShaderMaterial;
   clipSolid = new THREE.Plane(new THREE.Vector3(0, -1, 0), -10);
@@ -145,9 +144,9 @@ export default class Lever extends Scene {
       clippingPlanes: [this.clipSolid], polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 });
     this.scanGlow(concrete); this.solidMats.push(concrete);
     const steel = black();
-    this.xrayMat = new THREE.ShaderMaterial({
+    const xrayMat = () => new THREE.ShaderMaterial({
       vertexShader: XRAY_V, fragmentShader: XRAY_F, clipping: true, clippingPlanes: [this.clipXray],
-      uniforms: { col: { value: BONE_L.clone() }, k: { value: 0 } }, transparent: true, depthWrite: false, side: THREE.DoubleSide,
+      uniforms: { col: { value: BONE_L.clone() }, k: { value: 0 } }, transparent: true, depthWrite: false, side: THREE.FrontSide,
       blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor,
     });
     const loader = new STLLoader();
@@ -159,7 +158,7 @@ export default class Lever extends Scene {
       const g = new THREE.Group(); g.matrixAutoUpdate = false; this.root.add(g);
       const solidGeo = toCreasedNormals(raw, (32 * Math.PI) / 180);
       const solid = new THREE.Mesh(solidGeo, n === 'base' ? concrete : steel); g.add(solid);
-      const xray = new THREE.Mesh(solidGeo, this.xrayMat); xray.renderOrder = 2; g.add(xray);
+      const xray = new THREE.Mesh(solidGeo, xrayMat()); xray.renderOrder = 2; g.add(xray);
       // ---- the edges, cut into short pieces, each with its place in the draw
       const eg = new THREE.EdgesGeometry(raw, 24).getAttribute('position') as THREE.BufferAttribute;
       const pos: number[] = [], ord: number[] = [];
@@ -304,7 +303,10 @@ export default class Lever extends Scene {
       (m.uniforms.uBase!.value as THREE.Color).copy(BONE_L).multiplyScalar(0.42 * (1 - lime)).add(LIME_L.clone().multiplyScalar(0.55 * lime));
       m.uniforms.uK!.value = 1 + 0.5 * pulse(t, H_[1]!, 0.25) + 0.8 * pulse(t, H_[2]!, 0.3);
     }
-    this.xrayMat.uniforms.k!.value = 0.34 * ease.outCubic(prog(t, 0.3, 1.6)) * (1 - 0.6 * solidK);
+    for (const n of NAMES) {                                           // the x-ray rim follows the draw, part by part
+      const [o0, o1] = DRAW[n];
+      ((this.parts[n].xray.material as THREE.ShaderMaterial).uniforms.k!).value = 0.16 * ease.inOutSine(clamp((draw - o0) / (o1 - o0), 0, 1)) * (1 - 0.5 * solidK);
+    }
     this.gridMat.uniforms.r!.value = lerp(0, 70, ease.outCubic(prog(t, 0.05, 2.2)));
 
     // ---- the camera

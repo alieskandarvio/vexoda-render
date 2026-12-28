@@ -1,0 +1,141 @@
+# Blender (Cycles, CPU) on request: one job set per line of blend-request.txt —
+#   video  <name> <dir> <from> <to> <fps> <res> <spp> <jobs>   → <name>.mp4 on the «previews» release (frames dealt out like cards)
+#   stills <name> <dir> <t1,t2,...> <res> <spp> <jobs>         → <name>.tgz of PNGs on the same release
+# The scene is <dir>/blend/eye.py; Blender itself is kept in the actions cache (official tarball, checksum verified).
+name: blend
+
+on:
+  push:
+    branches: [main]
+    paths: ['blend-request.txt']
+
+permissions:
+  contents: write
+
+env:
+  BV: 4.5.18
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      parts: ${{ steps.p.outputs.parts }}
+      sets: ${{ steps.p.outputs.sets }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: blend-request.txt
+          sparse-checkout-cone-mode: false
+      - id: p
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 - <<'PY' >> "$GITHUB_OUTPUT"
+          import json
+          parts, sets = [], []
+          for l in open('blend-request.txt'):
+              f = l.split()
+              if not f or f[0].startswith('#'): continue
+              if f[0] == 'video':
+                  _, name, d, a, z, fps, res, spp, n = f[:9]; args = f'--from {a} --to {z} --fps {fps} --res {res} --spp {spp}'
+                  sets.append({'kind': 'video', 'name': name, 'dir': d, 'a': a, 'fps': fps})
+              else:
+                  _, name, d, ts, res, spp, n = f[:7]; args = f'--times {ts} --res {res} --spp {spp}'
+                  sets.append({'kind': 'stills', 'name': name, 'dir': d, 'a': '0', 'fps': '0'})
+              for i in range(int(n)): parts.append({'name': name, 'dir': d, 'args': args, 'i': i, 'n': int(n)})
+          print('parts=' + json.dumps(parts)); print('sets=' + json.dumps(sets))
+          PY
+          gh release view previews -R "$GITHUB_REPOSITORY" >/dev/null 2>&1 || gh release create previews -R "$GITHUB_REPOSITORY" --title "Renders" --notes "work in progress" --latest=false
+      - uses: actions/cache/restore@v4
+        id: c
+        with:
+          path: ~/bl
+          key: blender-4.5.18-v1
+          lookup-only: true
+      - if: steps.c.outputs.cache-hit != 'true'
+        run: |
+          curl -fsSL --retry 3 -o /tmp/b.tar.xz https://download.blender.org/release/Blender4.5/blender-$BV-linux-x64.tar.xz
+          curl -fsSL --retry 3 https://download.blender.org/release/Blender4.5/blender-$BV.sha256 | grep "blender-$BV-linux-x64.tar.xz" | sed 's# .*#  /tmp/b.tar.xz#' | sha256sum -c
+          mkdir -p ~/bl && tar -xJf /tmp/b.tar.xz -C ~/bl --strip-components=1
+          sudo apt-get update -qq && sudo apt-get install -y -qq libxi6 libxxf86vm1 libxfixes3 libxrender1 libgl1 libegl1 libsm6 libice6 libxkbcommon0 >/dev/null
+          # the few system libraries it links to travel with it
+          for l in libXi libXxf86vm libXfixes libXrender libGL libEGL libGLX libGLdispatch libSM libICE libxkbcommon libX11 libXext libxcb libXau libXdmcp; do
+            for f in /usr/lib/x86_64-linux-gnu/$l.so*; do [ -e "$f" ] && cp -n "$f" ~/bl/lib/ || true; done; done
+          ~/bl/blender -b --version | head -2; ldd ~/bl/blender | grep 'not found' || echo libs ok
+      - if: steps.c.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: ~/bl
+          key: blender-4.5.18-v1
+
+  render:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    name: ${{ matrix.p.name }} ${{ matrix.p.i }}/${{ matrix.p.n }}
+    strategy:
+      fail-fast: false
+      max-parallel: 20
+      matrix:
+        p: ${{ fromJSON(needs.plan.outputs.parts) }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            /${{ matrix.p.dir }}/
+          sparse-checkout-cone-mode: false
+      - uses: actions/cache/restore@v4
+        with:
+          path: ~/bl
+          key: blender-4.5.18-v1
+          fail-on-cache-miss: true
+      - name: render
+        run: |
+          mkdir -p f && ~/bl/blender -b --factory-startup -P ${{ matrix.p.dir }}/blend/eye.py -- ${{ matrix.p.args }} --mod ${{ matrix.p.i }}/${{ matrix.p.n }} --out "$PWD/f" 2>&1 | grep -E 'FRAME|Error|error|Traceback|line |Killed' 
+          ls f | wc -l
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.p.name }}-${{ matrix.p.i }}
+          path: f
+          retention-days: 3
+          compression-level: 0
+          if-no-files-found: ignore
+
+  join:
+    needs: [plan, render]
+    runs-on: ubuntu-latest
+    name: join ${{ matrix.s.name }}
+    strategy:
+      fail-fast: false
+      matrix:
+        s: ${{ fromJSON(needs.plan.outputs.sets) }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            /ci/
+          sparse-checkout-cone-mode: false
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: ${{ matrix.s.name }}-*
+          merge-multiple: true
+          path: f
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          N: ${{ matrix.s.name }}
+          K: ${{ matrix.s.kind }}
+          A: ${{ matrix.s.a }}
+          R: ${{ matrix.s.fps }}
+        run: |
+          ls f | wc -l
+          if [ "$K" = stills ]; then O=$N.tgz; tar -czf $O -C f .; else
+            bash ci/ffmpeg.sh; O=$N.mp4; S=$(python3 -c "print(round(float('$A')*float('$R')))")
+            ffmpeg -v error -y -framerate $R -start_number $S -i f/%05d.png -vf "scale=out_color_matrix=bt709:out_range=tv,format=yuv420p" -colorspace bt709 -color_primaries bt709 -color_trc bt709 \
+              -c:v libx264 -preset slow -crf 12 -movflags +faststart $O
+            ffprobe -v error -count_frames -show_entries stream=width,height,nb_read_frames:format=duration,size -of compact $O
+          fi
+          gh release upload previews $O --clobber -R "$GITHUB_REPOSITORY"

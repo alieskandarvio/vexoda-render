@@ -62,12 +62,17 @@ for w in ('wild', 'calm'):
     ch[w][3].see(diffuse=False, shadow=False, glossy=w == 'wild')
     if w == 'calm': [m.see(glossy=False, shadow=False) for m in ch[w]]                    # its mirror image would run through the other chart
 base_l = Mesh('base', bar(np.zeros(3), np.ones(3), .01), BOX, [LINE]); base_l.see(diffuse=False, shadow=False)
-# the floor: black boards; the blow runs through them as a ring
-FX, FY = np.arange(-2.4, 2.41, 0.2), np.arange(-2.6, 7.4, 0.42); _x, _y = (q.ravel() for q in np.meshgrid(FX, FY)); _x = _x + np.where((np.round((_y + 2.6) / .42) % 2) > 0, 0.1, 0.0); NF = len(_x); DF = np.hypot(_x, _y)
+# the floor: black boards with white backs; the blow runs through them as a ring that turns every board over once, black, white, black
+FX, FY = np.arange(-2.6, 2.61, 0.2), np.arange(-2.6, 7.4, 0.14); _x, _y = (q.ravel() for q in np.meshgrid(FX, FY)); _x = _x + np.where((np.round((_y + 2.6) / .14) % 2) > 0, 0.1, 0.0); NF = len(_x); DF = np.hypot(_x * 0.8, _y); RF = np.array([K.h01(i, 11) for i in range(NF)])
+NEAR = smooth5(prog(np.abs(_y), 0.07, 0.24))
+def turned(t, t0, speed, far, dur):
+    b = t0 + DF / speed + 0.05 * RF; return np.where((DF < far) & ((_y > 0.10) | (_y < -0.43)), 2 * math.pi * e_inout(prog(t, b, b + dur), 2.0), 0.0)
 def floor(t):
-    r0 = DF - 4.2 * (t - DROP); lift = 0.020 * smooth5(prog(np.abs(_y), 0.10, 0.45)) * np.exp(-(r0 / 0.16) ** 2) * math.exp(-1.6 * max(0, t - DROP)) * (t > DROP); tip = lift * 5.0
-    n = np.tile(UZ, (NF, 1)); v = np.tile(UY, (NF, 1)); v, n = K.rot(v, n, tip); return K.slabs(np.stack([_x, _y, -0.0105 + lift], 1), np.tile(UX, (NF, 1)), v, n, np.tile([0.0985, 0.2085, 0.010], (NF, 1)), np.full(NF, 0.0022))
-_F, _M = K.slab_faces(NF, 0, 0, 0); flo = Mesh('floor', floor(15.0), _F, [BLACK], _M)
+    r0 = DF - 5.6 * (t - DROP); lift = 0.020 * NEAR * np.exp(-(r0 / 0.16) ** 2) * math.exp(-1.6 * max(0, t - DROP)) * (t > DROP); a = (turned(t, DROP + 0.01, 5.6, 3.3, 0.40) + turned(t, BIG + 0.02, 6.0, 1.7, 0.34)) * np.where(_y > 0, 1.0, -1.0)
+    n = np.tile(UZ, (NF, 1)); v = np.tile(UY, (NF, 1)); v, n = K.rot(v, n, a); up = 0.0                                             # they turn where they lie, like louvres; the strip in front of the chart stays still
+    return K.slabs(np.stack([_x, _y, -0.0065 + lift + up], 1), np.tile(UX, (NF, 1)), v, n, np.tile([0.0985, 0.0685, 0.006], (NF, 1)), np.full(NF, 0.0018))
+FLW = mat('flw', (0.80, 0.79, 0.765), 0.42, 0.25, 0.12, emit=(0.80, 0.79, 0.765), k=0.60)
+_F, _M = K.slab_faces(NF, 0, 1, 0); flo = Mesh('floor', floor(15.0), _F, [BLACK, FLW], _M)
 mid = lambda t: np.array([0, 0, 0.25]); D_ = lambda t: 0.5 * float(np.linalg.norm(camC(t)[0]))
 ws = [(K.Words('c_q1', 132, 540, 330, camC, ASK, D_, org=mid, t0=14.39, out=16.62, seed=8), WORD), (K.Words('c_q2', 168, 540, 536, camC, ASK + 0.03, D_, org=mid, t0=14.39, out=16.66, seed=9), WORDL),
       (K.Words('c_a1', 140, 540, 378, camC, ANS, D_, org=mid, t0=DROP, out=None, seed=10), WORD), (K.Words('c_a2w', 78, 540, 524, camC, ANS2, D_, mode='flip', step=0.06), WORDL)]
@@ -92,7 +97,7 @@ def pose(t):
             m.ob.hide_render = off or t < (F_WILD if w == 'wild' else F_CALM) - 0.04
             if not m.ob.hide_render: m.set(A_[q], B_[q])
     base_l.set(*(bar(np.array([-0.45, 0, 0.0018]), np.array([0.45, 0, 0.0018]), 0.0025) for _ in (0, 1)))
-    if t > DROP - 0.02 and t < DROP + 1.6: flo.set(floor(a), floor(b))
+    if DROP - 0.02 < t < DROP + 2.6: flo.set(floor(a), floor(b))
     for W, m in ws:
         m.ob.hide_render = not W.on(t)
         if W.on(t): m.set(W.verts(a), W.verts(b))

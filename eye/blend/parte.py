@@ -35,7 +35,7 @@ uv = screen.me.uv_layers.new(name='uv')
 for lp in screen.me.loops: v = SCREEN[lp.vertex_index]; uv.data[lp.index].uv = (v[0] / SW_ + .5, v[2] / SHH + .5)
 def pose_ph(t):
     """→ rotation (3x3), place: it comes up out of the dark, turning; stands; at the end it turns edge-on like a slat and is gone"""
-    k = fl(e_out(prog(t, START + 0.05, START + 1.35), 3.4)); a = math.radians(lerp(-88, 17, k)) - math.radians(9) * fl(smooth5(prog(t, 26.2, LEAVE))) ; tip = math.radians(lerp(16, 0, k))
+    k = fl(e_out(prog(t, START + 0.05, START + 1.75), 2.6)); a = math.radians(lerp(-88, 17, k)) - math.radians(9) * fl(smooth5(prog(t, 26.2, LEAVE))) ; tip = math.radians(lerp(16, 0, k))
     out = fl(e_in(prog(t, LEAVE, LEAVE + 0.30), 2.2)); a += math.radians(82) * out; c, s_ = math.cos(a), math.sin(a); cx, sx = math.cos(tip), math.sin(tip)
     Rz = np.array([[c, s_, 0], [-s_, c, 0], [0, 0, 1]]); Rx = np.array([[1, 0, 0], [0, cx, sx], [0, -sx, cx]]); bob = 0.006 * math.sin(1.4 * (t - START))
     return Rz @ Rx, np.array([lerp(0.0, 0.221, fl(e_inout(prog(t, 26.95, EN + 0.08), 2.6))), 0.0, lerp(-0.62, -0.238, k) + bob])
@@ -71,7 +71,16 @@ _b = [K.TX[k_]['bounds'] for k_ in ('logo_v', 'logo_l')]
 ws += [(K.Words('logo_v', LPX, 540, 905, camE, LOGO, D_, org=org, t0=LOGO - 0.27, seed=2), LOGOL), (K.Words('logo_l', LPX, 540, 905, camE, LOGO, D_, org=org, t0=LOGO - 0.27, seed=4), LOGOW), (K.Words('risk', 31, 540, 1196, camE, LOGO + 0.36, D_, mode='flip'), RISK)]
 ws = [(w, Mesh(w.key, w.verts(w.at + .3), w.faces, [m])) for w, m in ws]
 for w, m in ws: m.see(diffuse=False, shadow=False, glossy=False)
-kl = area('ekey', (-1.9, -1.5, 1.7), (0.1, 0, -0.1), 0.30, 2.2, 0); kr = area('eright', (1.9, -0.5, 0.3), (0.24, 0, -0.2), 0.16, 2.4, 0); tp_ = area('etop', (0.2, 0.9, 1.6), (0.2, 0, 0), 1.4, 0.25, 0, (0.86, 1.0, 0.66)); fr = area('efront', (-0.4, -3.0, 1.2), (0.2, 0, -0.2), 1.4, 1.4, 0); fr.visible_glossy = False
+kl = area('ekey', (-1.9, -1.5, 1.7), (0.1, 0, -0.1), 0.30, 2.2, 0); kr = area('eright', (1.9, -0.5, 0.3), (0.24, 0, -0.2), 0.16, 2.4, 0); tp_ = area('etop', (0.2, 0.9, 1.6), (0.2, 0, 0), 1.4, 0.25, 0, (0.86, 1.0, 0.66)); fr = area('efront', (-0.4, -3.0, 1.2), (0.2, 0, -0.2), 1.4, 1.4, 0); fr.visible_glossy = False; kr.visible_glossy = False
+# the glass gets one soft wash of light while it turns: a wide card, bright in its middle and nothing at its edges, that only reflections see
+def card(name, loc, at, sx, sy, k, soft):
+    loc, at = np.array(loc, float), np.array(at, float); n = at - loc; n /= np.linalg.norm(n); u = np.cross(n, UZ); u /= np.linalg.norm(u); v = np.cross(u, n); N = 64; s_ = np.linspace(-.5, .5, N + 1); h_ = np.linspace(-.5, .5, 17)
+    V = np.array([loc + u * x * sx + v * z * sy for x in s_ for z in h_]); q = np.array([math.exp(-(x / soft) ** 2) * (1 - (2 * abs(z)) ** 4) for x in s_ for z in h_]); q = np.clip(q - math.exp(-(0.5 / soft) ** 2), 0, 1)
+    me = bpy.data.meshes.new(name); me.from_pydata([tuple(p) for p in V], [], [[i * 17 + j, (i + 1) * 17 + j, (i + 1) * 17 + j + 1, i * 17 + j + 1] for i in range(N) for j in range(16)]); me.attributes.new('g', 'FLOAT', 'POINT').data.foreach_set('value', q)
+    m = bpy.data.materials.new(name); m.use_nodes = True; nd, lk = m.node_tree.nodes, m.node_tree.links; nd.clear(); at_ = nd.new('ShaderNodeAttribute'); at_.attribute_name = 'g'; mu = nd.new('ShaderNodeMath'); mu.operation = 'MULTIPLY'; mu.inputs[1].default_value = k
+    e = nd.new('ShaderNodeEmission'); o = nd.new('ShaderNodeOutputMaterial'); lk.new(at_.outputs['Fac'], mu.inputs[0]); lk.new(mu.outputs[0], e.inputs[1]); lk.new(e.outputs[0], o.inputs[0]); me.materials.append(m)
+    ob = bpy.data.objects.new(name, me); col.objects.link(ob); ob.visible_camera = ob.visible_diffuse = ob.visible_shadow = ob.visible_transmission = False; return ob, mu
+CARD, CARDK = card('wash', (1.9, -0.5, 0.3), (0.24, 0.0, -0.2), 1.9, 3.2, 7.0, 0.088)
 cam.data.clip_start = 0.05; cam.data.clip_end = 60
 def pose(t):
     dt = O.shutter / O.fps / 2; a, b = t - dt, t + dt
@@ -93,7 +102,7 @@ def pose(t):
     for W, m in ws:
         m.ob.hide_render = not W.on(t)
         if W.on(t): m.set(W.verts(a), W.verts(b))
-    up = fl(smooth5(prog(t, START, START + 0.7))); on = fl(smooth5(prog(t, START + 0.42, START + 0.80))) * (1 - fl(smooth5(prog(t, LEAVE + 0.05, LEAVE + 0.26)))); kl.data.energy = 26 * up; kr.data.energy = 12 * up; tp_.data.energy = 14 * up; fr.data.energy = 5 * up
+    up = fl(smooth5(prog(t, START, START + 0.7))); on = fl(smooth5(prog(t, START + 0.42, START + 0.80))) * (1 - fl(smooth5(prog(t, LEAVE + 0.05, LEAVE + 0.26)))); kl.data.energy = 26 * up; kr.data.energy = 12 * up; tp_.data.energy = 14 * up; fr.data.energy = 5 * up; CARDK.inputs[1].default_value = 7.0 * up * (1 - 0.6 * fl(smooth5(prog(t, 26.6, 27.4))))
     _B = SCR.node_tree.nodes['Principled BSDF']; _B.inputs['Emission Strength'].default_value = 1.0 * on
     WORD.node_tree.nodes['Emission'].inputs[1].default_value = 1.0 + 0.5 * hit(t, EN, .10); WORDL.node_tree.nodes['Emission'].inputs[1].default_value = 1.12 * (1 + 0.6 * max(hit(t, EN, .10), hit(t, TP, .10))); STOP.node_tree.nodes['Emission'].inputs[1].default_value = 1.0 + 0.5 * hit(t, SL_, .10)
     cam.data.dof.use_dof = False; sc.frame_set(FR)

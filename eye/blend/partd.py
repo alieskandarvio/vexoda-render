@@ -50,7 +50,7 @@ def buoy(n, t):
 CF2 = [*CF, *[[a + K.NC for a in f] for f in CF]]; bu = [Mesh(f'bu{n}', buoy(n, 21.0), CF2, [BONE if BUOY[n][3] else CANDLE], smooth=True) for n in range(len(BUOY))]
 D_ = 1.0; zero = lambda t: np.array([0.0, 2.2, 0.35])
 ws = [(K.Words('d_s1', 112, 540, 330, camD, 20.62, D_, mode='flip', step=0.10, out=GOES + 0.02), WORD), (K.Words('d_s2', 112, 540, 494, camD, 21.02, D_, mode='flip', step=0.10, out=GOES + 0.06), WORDL),
-      (K.Words('d_m1', 126, 540, 336, camD, ASK, D_, org=zero, t0=ASK - 0.42, out=24.66, seed=12), WORD), (K.Words('d_m2', 158, 540, 512, camD, ASK + 0.03, D_, org=zero, t0=ASK - 0.42, out=24.70, seed=13), WORDL)]
+      (K.Words('d_m1', 126, 540, 336, camD, ASK, D_, org=zero, t0=ASK - 0.42, out=24.44, seed=12), WORD), (K.Words('d_m2', 158, 540, 512, camD, ASK + 0.03, D_, org=zero, t0=ASK - 0.42, out=24.48, seed=13), WORDL)]
 ws = [(w, Mesh(w.key, w.verts(w.at + .3), w.faces, [m])) for w, m in ws]
 for w, m in ws: m.see(diffuse=False, shadow=False, glossy=False)
 moon = area('moon', (-2.6, 5.2, 4.2), (0.0, 2.0, 0.0), 2.2, 2.2, 0); front = area('front', (1.6, -2.6, 2.7), (0.1, 1.8, 0.0), 1.3, 1.3, 0); rim = area('rimd', (2.8, 4.6, 1.5), (0, 2.2, .3), 0.8, 2.0, 0, (0.8, 1.0, 0.5))
@@ -69,7 +69,7 @@ def pose(t):
     for W, m in ws:
         m.ob.hide_render = not W.on(t)
         if W.on(t): m.set(W.verts(a), W.verts(b))
-    d = 1 - 0.96 * fl(smooth5(prog(t, 24.72, END_ - 0.03))); moon.data.energy = 330 * d; front.data.energy = 74 * d; rim.data.energy = 42 * d; sky.data.energy = 60 * d
+    d = 1 - fl(smooth5(prog(t, 24.84, END_ - 0.02))); moon.data.energy = 330 * d; front.data.energy = 74 * d; rim.data.energy = 42 * d; sky.data.energy = 60 * d
     CANDLE.node_tree.nodes['Principled BSDF'].inputs['Emission Strength'].default_value = 0.22 * d + 0.35 * hit(t, START, .09) + 0.3 * hit(t, GOES, .12); BONE.node_tree.nodes['Principled BSDF'].inputs['Emission Strength'].default_value = 0.10 * d
     WORD.node_tree.nodes['Emission'].inputs[1].default_value = 1.0 + 0.9 * hit(t, ASK, .10); WORDL.node_tree.nodes['Emission'].inputs[1].default_value = 1.12 * (1 + 0.9 * hit(t, ASK, .10))
     f_ = cam.data.dof; f_.use_dof = True; f_.aperture_fstop = 9.0; f_.focus_distance = 1.0 if False else 3.4; f_.use_dof = False

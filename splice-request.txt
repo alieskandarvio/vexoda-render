@@ -1,6 +1,11 @@
-# frames of two runs, joined (see .github/workflows/blend-splice.yml)
-name eyeT3
+# frames of several runs, joined (see .github/workflows/blend-splice.yml)
+name eyeF1
 fps 60
+size 6600
 take 52354114417 eyeT2a 0-74
 take 52347033871 eyeT1 75-311
 take 52354114417 eyeT2b 312-491
+take 52369092767 fB 492-838
+take 52369106395 fC 839-1222
+take 52369118203 fD 1223-1510
+take 52369129900 fE 1511-1979

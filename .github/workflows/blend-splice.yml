@@ -1,5 +1,6 @@
 # Puts one video together out of frames from several blend runs, as splice-request.txt says:
-#   name <out>            → <out>.mp4 and <out>-p.mp4 on the «previews» release
+#   name <out>            → <out>.mp4, <out>-p.mp4 (25 Mbit/s) and <out>-s.mp4 (small) on the «previews» release
+#   size <kbit/s>         of the small one
 #   fps <n>
 #   take <run id> <set name> <first frame>-<last frame>       (one line per stretch; every frame exactly once)
 name: blend-splice
@@ -45,4 +46,7 @@ jobs:
           bash ci/ffmpeg.sh; S=$((10#$(ls f | head -1 | cut -c1-5))); C="-colorspace bt709 -color_primaries bt709 -color_trc bt709"; L="-framerate $R -start_number $S -i f/%05d.png"; V="scale=out_color_matrix=bt709:out_range=tv,format=yuv420p"
           ffmpeg -v error -y $L -vf "$V" $C -c:v libx264 -preset slow -crf 12 -movflags +faststart $N.mp4
           for p in 1 2; do ffmpeg -v error -y $L -vf "$V" -c:v libx264 -preset slow -profile:v high -b:v 25000k -maxrate 40000k -bufsize 50000k -pass $p $C -an $([ $p = 1 ] && echo "-f null /dev/null" || echo "-movflags +faststart $N-p.mp4"); done
-          for q in $N.mp4 $N-p.mp4; do ffprobe -v error -count_frames -show_entries stream=width,height,nb_read_frames:format=duration,size -of compact $q; gh release upload previews $q --clobber -R "$GITHUB_REPOSITORY"; done
+          # -s: the size a phone chat takes (`size <kbit/s>` in the request); the dark parts get their share of the bits
+          B=$(awk '$1=="size"{print $2}' splice-request.txt); B=${B:-6600}
+          for p in 1 2; do ffmpeg -v error -y $L -vf "$V" -c:v libx264 -preset veryslow -profile:v high -b:v ${B}k -maxrate $((B*5/2))k -bufsize $((B*4))k -x264-params aq-mode=3 -pass $p -passlogfile s $C -an $([ $p = 1 ] && echo "-f null /dev/null" || echo "-movflags +faststart $N-s.mp4"); done
+          for q in $N.mp4 $N-p.mp4 $N-s.mp4; do ffprobe -v error -count_frames -show_entries stream=width,height,nb_read_frames:format=duration,size -of compact $q; gh release upload previews $q --clobber -R "$GITHUB_REPOSITORY"; done

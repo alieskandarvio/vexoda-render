@@ -312,9 +312,10 @@ class Words:
                 for i in range(n):
                     a = (math.pi / 2) * (1 - float(e_back(e_out(prog(t, s.at - 0.10 + 0.075 * i, s.at + 0.26 + 0.075 * i), 1.5), 1.6))); m = s.id == i; d = s.px[m, 1] - my
                     q[m, 1] = my + d * math.cos(a); lift[m] = d * math.sin(a)
+                    if t <= s.at - 0.10 + 0.075 * i: q[m] = s.cen[i]; lift[m] = 0          # not there yet
             else:                                               # the answer: thrown up by the blow; the camera's last drift lines it up
-                nd = (s.depth - s.depth.min()) / np.ptp(s.depth); dep = lerp(flat * (0.46 + 0.62 * nd), flat, float(e_inout(prog(t, s.at - 0.34, s.at - 0.02), 2)))
-                off = 1 - float(e_inout(prog(t, D + 0.05, s.at - 0.01), 1.7))
+                nd = (s.depth - s.depth.min()) / np.ptp(s.depth); dep = lerp(flat * (0.46 + 0.62 * nd), flat, float(e_inout(prog(t, s.at - 0.30, s.at + 0.01), 2)))
+                off = 1 - float(e_inout(prog(t, D + 0.20, s.at + 0.015), 2.0))
         if off > 1e-4:
             for i in range(n):
                 m = s.id == i; a = (0.9 if s.eye == 'A' else 1.5) * off * s.rnd[i, 0]; c, sn = math.cos(a), math.sin(a); d = q[m] - s.cen[i]

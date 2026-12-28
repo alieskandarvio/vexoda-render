@@ -136,6 +136,10 @@ jobs:
             bash ci/ffmpeg.sh; O=$N.mp4; S=$(python3 -c "print(round(float('$A')*float('$R')))")
             ffmpeg -v error -y -framerate $R -start_number $S -i f/%05d.png -vf "scale=out_color_matrix=bt709:out_range=tv,format=yuv420p" -colorspace bt709 -color_primaries bt709 -color_trc bt709 \
               -c:v libx264 -preset slow -crf 12 -movflags +faststart $O
-            ffprobe -v error -count_frames -show_entries stream=width,height,nb_read_frames:format=duration,size -of compact $O
+            # a lighter copy (two passes, about 25 Mbps at 1080p60) that is ready for its soundtrack
+            RT=$(python3 -c "from subprocess import check_output as c;w=int(c('ffprobe -v error -select_streams v -show_entries stream=width -of csv=p=0 $O',shell=True).split()[0]);print(max(2000,int(25000*(w/1080)**1.5)))")
+            for p in 1 2; do ffmpeg -v error -y -i $O -c:v libx264 -preset slow -profile:v high -b:v ${RT}k -maxrate $((RT*8/5))k -bufsize $((RT*2))k -pass $p -pix_fmt yuv420p -colorspace bt709 -color_primaries bt709 -color_trc bt709 -an $([ $p = 1 ] && echo "-f null /dev/null" || echo "-movflags +faststart $N-p.mp4"); done
+            for q in $O $N-p.mp4; do ffprobe -v error -count_frames -show_entries stream=width,height,nb_read_frames:format=duration,size -of compact $q; done
+            gh release upload previews $N-p.mp4 --clobber -R "$GITHUB_REPOSITORY"
           fi
           gh release upload previews $O --clobber -R "$GITHUB_REPOSITORY"

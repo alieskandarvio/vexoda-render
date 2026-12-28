@@ -84,7 +84,7 @@ for q in (1, 2):
     b, k_, _ = G.candle(q, 3.0); cand[q] = (Mesh(f'body{q}', b, CF, [CANDLE], smooth=True), Mesh(f'wick{q}', k_, CF, [CANDLE], smooth=True))
 gb, gw, _ = G.candle(2, 3.0); ghost = (Mesh('gbody', gb, CF, [CANDLE], smooth=True), Mesh('gwick', gw, CF, [CANDLE], smooth=True))
 for m in ghost: m.see(camera=False)
-words = [(G.Words('q1', 128, 560, 262, 'A', G.L, out=G.S, seed=1), WORD), (G.Words('q2', 156, 560, 462, 'A', G.L + 0.03, out=G.S, seed=2), WORDL),
+words = [(G.Words('q1', 118, 560, 334, 'A', G.L, out=G.S, seed=1), WORD), (G.Words('q2', 142, 560, 506, 'A', G.L + 0.03, out=G.S, seed=2), WORDL),
          (G.Words('a1', 176, 540, 392, 'B', G.T2, seed=3), WORD), (G.Words('a2w', 88, 540, 540, 'B', G.T3, seed=4, mode='flip'), WORDL)]
 words = [(W, Mesh(W.key, W.verts(3.0), W.faces, [m])) for W, m in words]
 for _, m in words: m.see(diffuse=False, shadow=False)
@@ -166,10 +166,13 @@ def pose(t):
     fly = float(1 - G.smooth5(G.prog(t, G.L - 0.45, G.L + 0.02))); pr = float(G.smooth5(G.prog(t, G.S + 0.2, G.D + 0.25)))
     c0 = G.camera(t); head.location = Vector(c0[0]) + Vector((0, 0.15, 0)); head.rotation_quaternion = (Vector((0, 1, 0))).to_track_quat('-Z', 'Y'); head.data.energy = 60 * fly
     up = float(G.smooth5(G.prog(t, G.L - 0.55, G.L)))
-    key.data.energy = 118 * (0.25 + 0.75 * up) * (1 - 0.68 * pr); top.data.energy = 40 * up * (1 - 0.75 * pr); sL.data.energy = 16 * (1 - pr); sR.data.energy = 11 * (1 - pr); spot.data.energy = 20 * pr; rim.data.energy = 22 * pr; boxL.data.energy = 10 * pr; boxR.data.energy = 6 * pr; _x.inputs[1].default_value = 1.9 * pr
+    key.data.energy = 118 * (0.25 + 0.75 * up) * (1 - 0.68 * pr); top.data.energy = 40 * up * (1 - 0.75 * pr); sL.data.energy = 16 * (1 - pr); sR.data.energy = 11 * (1 - pr); spot.data.energy = 23 * pr; rim.data.energy = 22 * pr; boxL.data.energy = 10 * pr; boxR.data.energy = 6 * pr; _x.inputs[1].default_value = 1.05 * pr
+    off = float(G.smooth5(G.prog(t, G.END - 0.015, G.END + 0.13)))
+    for o_ in (key, top, spot, rim, boxL, boxR): o_.data.energy *= 1 - 0.965 * off
+    _x.inputs[1].default_value *= 1 - 0.97 * off
     # the hits light the thing they belong to
     hit = lambda x, h: (0.5 ** ((t - x) / h)) if t >= x else 0.0
-    CANDLE.node_tree.nodes['Principled BSDF'].inputs['Emission Strength'].default_value = 0.08 + 0.26 * max(hit(G.C1, .10), hit(G.C2, .10)) + 0.26 * hit(G.D, .12)
+    CANDLE.node_tree.nodes['Principled BSDF'].inputs['Emission Strength'].default_value = 0.08 + 0.26 * max(hit(G.C1, .10), hit(G.C2, .10)) + 0.26 * hit(G.D, .12) + 0.24 * pr * (1 - off) + 0.90 * off + 0.15 * hit(G.END, .10)
     for m, h in ((WORD, max(hit(G.L, .10), hit(G.T2, .12))), (WORDL, max(hit(G.L, .10), hit(G.T3, .12)))): m.node_tree.nodes['Emission'].inputs[1].default_value = (1.0 if m is WORD else 1.12) * (1 + 0.9 * h)
     LINE.node_tree.nodes['Emission'].inputs[1].default_value = 1.25 * (1 + 1.6 * hit(G.LN, .12))
     # focus: everything sharp for the picture; then a shallow lens on the pair

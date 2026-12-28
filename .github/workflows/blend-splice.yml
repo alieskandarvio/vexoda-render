@@ -1,0 +1,48 @@
+# Puts one video together out of frames from several blend runs, as splice-request.txt says:
+#   name <out>            → <out>.mp4 and <out>-p.mp4 on the «previews» release
+#   fps <n>
+#   take <run id> <set name> <first frame>-<last frame>       (one line per stretch; every frame exactly once)
+name: blend-splice
+
+on:
+  push:
+    branches: [main]
+    paths: ['splice-request.txt']
+
+permissions:
+  contents: write
+  actions: read
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  splice:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            /ci/
+            /splice-request.txt
+          sparse-checkout-cone-mode: false
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eo pipefail
+          N=$(awk '$1=="name"{print $2}' splice-request.txt); R=$(awk '$1=="fps"{print $2}' splice-request.txt); mkdir -p f d; i=0
+          while read -r _ run set range; do
+            i=$((i+1)); gh run download "$run" -R "$GITHUB_REPOSITORY" -p "$set-*" -D "d/$i"; a=${range%-*}; b=${range#*-}
+            for k in $(seq "$a" "$b"); do n=$(printf %05d "$k"); s=(d/$i/*/"$n".png); [ -e "${s[0]}" ] || { echo "missing frame $n of $set"; exit 1; }; [ ! -e "f/$n.png" ] || { echo "frame $n asked for twice"; exit 1; }; mv "${s[0]}" f/; done
+            rm -rf "d/$i"
+          done < <(grep '^take ' splice-request.txt)
+          python3 - <<'PY'
+          import os
+          k = sorted(int(x[:5]) for x in os.listdir('f')); assert k == list(range(k[0], k[-1] + 1)), 'a gap between the stretches'; print('frames', k[0], '-', k[-1], len(k))
+          PY
+          bash ci/ffmpeg.sh; S=$((10#$(ls f | head -1 | cut -c1-5))); C="-colorspace bt709 -color_primaries bt709 -color_trc bt709"; L="-framerate $R -start_number $S -i f/%05d.png"; V="scale=out_color_matrix=bt709:out_range=tv,format=yuv420p"
+          ffmpeg -v error -y $L -vf "$V" $C -c:v libx264 -preset slow -crf 12 -movflags +faststart $N.mp4
+          for p in 1 2; do ffmpeg -v error -y $L -vf "$V" -c:v libx264 -preset slow -profile:v high -b:v 25000k -maxrate 40000k -bufsize 50000k -pass $p $C -an $([ $p = 1 ] && echo "-f null /dev/null" || echo "-movflags +faststart $N-p.mp4"); done
+          for q in $N.mp4 $N-p.mp4; do ffprobe -v error -count_frames -show_entries stream=width,height,nb_read_frames:format=duration,size -of compact $q; gh release upload previews $q --clobber -R "$GITHUB_REPOSITORY"; done

@@ -46,6 +46,7 @@ WHITE = mat('white', (0.80, 0.79, 0.765), 0.38, 0.30, 0.12, fade=True)
 BLACK = mat('black', (0.0065, 0.0065, 0.007), 0.26, 0.65, 0.07)
 EDGE = mat('edge', (0.022, 0.022, 0.023), 0.35, 0.4, 0.12)
 JOINT = mat('joint', (0.006, 0.006, 0.0065), 0.9, 0.0, 0.1, spec=0.05)
+WHITEC = mat('whiteC', (0.80, 0.79, 0.765), 0.60, 0.0, 0.1, spec=0.25, fade=True); BLACKC = mat('blackC', (0.0065, 0.0065, 0.007), 0.55, 0.0, 0.1, spec=0.35)   # the flight's channel is satin: no mirrored letters, no hard seam where it meets the set
 CANDLE = mat('candle', LIME, 0.30, 1.0, 0.045, emit=LIME, k=0.10)
 WORD = glow('word', (0.90, 0.89, 0.86), 1.0); WORDL = glow('wordl', LIME, 1.12); LINE = glow('line', (0.93, 0.92, 0.9), 1.25)
 
@@ -73,12 +74,12 @@ class Mesh:
             if v is not None: setattr(s.ob, k, v)
 
 SL = G.Slats(); v0 = SL.verts(0.0)
-def slat_mesh(name, sel):
+def slat_mesh(name, sel, one=False, W=WHITE, B=BLACK):                     # one: the same colour on both sides (the channel never flips; where it is twisted hard its back would show through)
     n = int(sel.sum()); F = [[24 * i + a for a in f] for i in range(n) for f in G.BF]
-    w_ = SL.white[sel]; PICK = {(0, 1): 0, (1, 1): 1, (0, 0): 1, (1, 0): 0, (2, 1): 2, (2, 0): 2, (10, 1): 0, (11, 1): 3, (10, 0): 3, (11, 0): 0}; M = [PICK[(m, int(w_[i]))] for i in range(n) for m in G.BM]
-    return Mesh(name, v0[sel], F, [WHITE, BLACK, EDGE, JOINT], M, False, np.repeat(SL.fade[sel], 24))
+    w_ = SL.white[sel]; PICK = {(0, 1): 0, (1, 1): 1, (0, 0): 1, (1, 0): 0, (2, 1): 2, (2, 0): 2, (10, 1): 0, (11, 1): 3, (10, 0): 3, (11, 0): 0}; M = [(PICK[(m, int(w_[i]))] if not one else 2 if m == 2 else 0 if w_[i] else 1 if m < 2 else 3) for i in range(n) for m in G.BM]
+    return Mesh(name, v0[sel], F, [W, B, EDGE, JOINT], M, False, np.repeat(SL.fade[sel], 24))
 CH = ~SL.stage; PR = SL.stage
-channel = slat_mesh('channel', CH); prop = slat_mesh('prop', PR); channel.see(diffuse=False, glossy=False, shadow=False)
+channel = slat_mesh('channel', CH, True, WHITEC, BLACKC); prop = slat_mesh('prop', PR); channel.see(diffuse=False, glossy=False, shadow=False)
 CF = G.candle_faces(); cand = {}
 for q in (1, 2):
     b, k_, _ = G.candle(q, 3.0); cand[q] = (Mesh(f'body{q}', b, CF, [CANDLE], smooth=True), Mesh(f'wick{q}', k_, CF, [CANDLE], smooth=True))
@@ -87,7 +88,7 @@ for m in ghost: m.see(camera=False)
 words = [(G.Words('q1', 118, 560, 334, 'A', G.L, out=G.S, seed=1), WORD), (G.Words('q2', 142, 560, 506, 'A', G.L + 0.03, out=G.S, seed=2), WORDL),
          (G.Words('a1', 176, 540, 392, 'B', G.T2, seed=3), WORD), (G.Words('a2w', 88, 540, 540, 'B', G.T3, seed=4, mode='flip'), WORDL)]
 words = [(W, Mesh(W.key, W.verts(3.0), W.faces, [m])) for W, m in words]
-for _, m in words: m.see(diffuse=False, shadow=False)
+for W, m in words: m.see(diffuse=False, shadow=False, glossy=W.key[0] == 'q')       # the answer throws no mirror image on the wall beside it
 BOX = [[0, 1, 3, 2], [4, 6, 7, 5], [0, 4, 5, 1], [2, 3, 7, 6], [0, 2, 6, 4], [1, 5, 7, 3]]
 def bar(p, q, th):
     d = np.asarray(q) - p; u = d / max(np.linalg.norm(d), 1e-6); up = np.array([0, 0, 1.0]); s = np.cross(u, up)

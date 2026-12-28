@@ -1,2 +1,2 @@
-# 2026-12-28T19:30:20Z — see .github/workflows/blend.yml
-video fC eye 13.983333 20.383333 60 1080 40 14
+# 2026-12-28T19:30:24Z — see .github/workflows/blend.yml
+video fD eye 20.383333 25.183333 60 1080 40 12

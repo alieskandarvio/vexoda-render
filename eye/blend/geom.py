@@ -82,7 +82,7 @@ _o = -MID; RA = float(np.linalg.norm(_o)); ELA = math.asin(_o[2] / RA); AZA = ma
 
 def twist(y):
     """how far the channel is turned at depth y (behind the point only)"""
-    return -2.15 * math.pi * clamp(-(y + 0.25) / 13.6) ** 1.35
+    return -1.75 * math.pi * clamp(-(y + 0.25) / 13.6) ** 1.35
 
 def camera(t):
     """→ position, yaw (right +), pitch (up +), roll, focal (px), principal point (px)"""
@@ -185,7 +185,7 @@ class Slats:
             if y0 + sq > YFAR: break
             kind = 0 if y0 + sq / 2 < 0.55 else 1; ns = 4 if kind else 1                                   # and each tile four
             for i in range(6):
-                on = (i + r) % 2 == 0
+                on = (i + r) % 2 == 0 if kind else i % 2 == 0                                      # the flight runs over long stripes: tiles at that speed would strobe
                 for m in range(ns):
                     yc = y0 + (m + .5) / ns * sq; tt = th if ns == 1 else 0.007
                     R.append((-a + (i + .5) * sq, yc, ZF - tt, 1, 0, 0, 0, 1, 0, 0, 0, 1, sq / 2 - g * .6, sq / 2 / ns - (g if ns == 1 else 0.0006), tt, on, kind, 1, y0 + sq / 2))

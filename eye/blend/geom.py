@@ -57,7 +57,7 @@ def squeeze(P):
 
 # ------------------------------------------------------------------ the candles (identical), standing at the same depth
 DN = FA * 1.0 / (1560 - CYA)                # the near candle's foot is on the floor at screen y = 1560
-CH, CB, CW, CK = 400 / FA * DN, 262 / FA * DN, 118 / FA * DN, 13 / FA * DN      # height, body, width, wick (400 / 262 / 118 / 13 px)
+CH, CB, CW, CK = 400 / FA * DN, 236 / FA * DN, 112 / FA * DN, 14 / FA * DN      # height, body, width, wick (400 / 236 / 112 / 14 px)
 P1 = ray(270, 1560) * DN
 P2 = ray(640, 1030) * DN                    # its foot TOUCHES the far floor in the picture, and hangs in the air in truth
 YSEEN = FA * 1.0 / (1030 - CYA)             # the depth it seems to stand at
@@ -82,14 +82,14 @@ _o = -MID; RA = float(np.linalg.norm(_o)); ELA = math.asin(_o[2] / RA); AZA = ma
 
 def twist(y):
     """how far the channel is turned at depth y (behind the point only)"""
-    return -2.15 * math.pi * clamp(-(y - 0.2) / 14.0) ** 1.35
+    return -2.15 * math.pi * clamp(-(y + 0.25) / 13.6) ** 1.35
 
 def camera(t):
     """→ position, yaw (right +), pitch (up +), roll, focal (px), principal point (px)"""
-    if t < S - 0.12:
+    if t < S - 0.36:
         k = prog(t, 0.0, L)
         y = -12.6 * (1 - k) ** 2.7
-        y += 0.035 * float(ring(t - L, 1.6, 6.5)) + 0.012 * float(smooth5(prog(t, L + 0.3, S)))      # it lands with a little give; then creeps in
+        y += 0.035 * float(ring(t - L, 1.6, 6.5)) + 0.012 * float(smooth5(prog(t, L + 0.3, S - 0.4)))      # it lands with a little give; then creeps in
         a = 1 - k
         x = 0.42 * math.sin(5.2 * a) * a ** 1.2; z = 0.30 * math.sin(4.1 * a + 0.9) * a ** 1.2
         th = twist(y + 1.1 * a)
@@ -98,15 +98,14 @@ def camera(t):
         roll = -th * 0.92
         f = lerp(FA, 640.0, a ** 0.8)
         return p, 0.05 * math.sin(6 * a) * a, 0.0, roll, f, (lerp(CXA, 540, a), lerp(CYA, 940, a))
-    k0 = prog(t, S - 0.12, S + 0.04)                       # a breath in the other direction before it goes
-    k = float(e_inout(prog(t, S, TB), 3.2)); kf = float(e_inout(prog(t, S + 0.10, TB + 0.05), 3))
-    ant = 0.030 * math.sin(math.pi * k0) * (1 - k)
+    k0 = prog(t, S - 0.36, S + 0.20)                       # a breath in the other direction before it goes
+    k = 0.86 * float(e_inout(prog(t, S, TB - 0.04), 3.2)) + 0.14 * float(smooth5(prog(t, S + 0.50, T2 + 0.06))); kf = float(e_inout(prog(t, S + 0.10, TB + 0.05), 3))
+    ant = 0.034 * math.sin(math.pi * k0) ** 2 * (1 - k)
     dr = drift(t)
     az = lerp(AZA, AZB, k) + ant - TURN * dr
     el = lerp(ELA, ELB, k) + math.radians(13) * math.sin(math.pi * k) ** 1.3
     r = lerp(RA, RB, k) + 0.42 * math.sin(math.pi * k) - 0.06 * dr
-    if t < S: p = np.array([ant * 0.8, 0.012, 0.0])
-    else: p = orbit(az, el, r, MID)
+    p = orbit(az, el, r, MID) + np.array([0, 0.012 * (1 - k), 0])
     # where it looks: from straight ahead (the picture) to the pair
     d = MID - p; yb, pb = math.atan2(d[0], d[1]), math.atan2(d[2], math.hypot(d[0], d[1]))
     kl = float(e_inout(prog(t, S, S + 0.72 * (TB - S)), 2.6))
@@ -223,14 +222,14 @@ class Slats:
         return squeeze(q).reshape(s.N, 24, 3)
 
 # ------------------------------------------------------------------ the candles
-def loop_se(w, d, n=40, p=5.0):
+def loop_se(w, d, n=40, p=14.0):
     """a rounded-rectangle ring (superellipse), half sizes w, d"""
     a = np.linspace(0, 2 * math.pi, n, endpoint=False); c, s_ = np.cos(a), np.sin(a)
     return np.stack([w * np.sign(c) * np.abs(c) ** (2 / p), d * np.sign(s_) * np.abs(s_) ** (2 / p)], 1)
 NR, NA = 13, 40
 def candle_mesh(z0, z1, w, d):
     """a soft-edged block from z0 to z1 (rings of a superellipse, rounded at both ends); (NR*NA, 3)"""
-    h = max(z1 - z0, 1e-4); r = min(0.017, h * 0.48, w * 0.9); R = loop_se(1, 1)
+    h = max(z1 - z0, 1e-4); r = min(0.0065, h * 0.48, w * 0.5); R = loop_se(1, 1)
     k = np.linspace(0, math.pi / 2, 6)
     prof = [(z0 + r * (1 - math.sin(a)), 1 - (r / w) * (1 - math.cos(a)), 1 - (r / d) * 0.8 * (1 - math.cos(a))) for a in k[::-1]]
     prof += [((z0 + z1) / 2, 1, 1)]
@@ -288,8 +287,8 @@ def _tess(rings):
     return P, tessellate_polygon([[Vector((x, y, 0)) for x, y in r] for r in rings])
 class Words:
     """key: the line; px: font size on the screen, (cx, base) its place on the screen; eye: 'A' or 'B'; at: when it lines up"""
-    def __init__(s, key, px, cx, base, eye, at, out=None, seed=1, spread=(1.2, 5.2)):
-        s.key, s.eye, s.at, s.out, s.seed = key, eye, at, out, seed
+    def __init__(s, key, px, cx, base, eye, at, out=None, seed=1, spread=(1.2, 5.2), mode=None):
+        s.key, s.eye, s.at, s.out, s.seed, s.mode = key, eye, at, out, seed, mode
         V, F, I = [], [], []
         for i, sh in enumerate(TEXT[key]['shards']):
             for poly in sh:
@@ -300,18 +299,31 @@ class Words:
         s.cen = np.array([s.px[s.id == i].mean(0) for i in range(n)])
         s.rnd = np.array([[h01(i, seed, q) - .5 for q in range(3)] for i in range(n)])
     def verts(s, t):
-        if s.eye == 'A': pos, r, u, w, f, cx, cy = np.zeros(3), np.array([1., 0, 0]), np.array([0, 0, 1.]), np.array([0, 1., 0]), FA, CXA, CYA; flat = 1.30
+        q = s.px.copy(); n = len(s.depth); lift = None
+        if s.eye == 'A':                                        # the question: it lines up because the camera lands, and falls apart when it leaves
+            pos, r, u, w, f, cx, cy = np.zeros(3), np.array([1., 0, 0]), np.array([0, 0, 1.]), np.array([0, 1., 0]), FA, CXA, CYA; flat = 1.30
+            k = float(e_inout(prog(t, s.at - 0.22, s.at + 0.05), 2)); dep = lerp(s.depth, flat, k); off = 1 - k
+            if s.out is not None and t > s.out:
+                dep = lerp(dep, s.depth, float(e_out(prog(t, s.out, s.out + 0.5), 2))); off = max(off, float(e_out(prog(t, s.out, s.out + 0.7), 2)))
         else:
-            pos, yaw, pit, roll, f, (cx, cy) = camera(max(t, s.at) if t > s.at else s.at); r, u, w = cam_axes(yaw, pit, roll); flat = RB * 0.98
-        k = float(e_inout(prog(t, s.at - 0.22, s.at + 0.05), 2)) if s.eye == 'A' else float(e_inout(prog(t, s.at - 0.30, s.at), 2))
-        dep = lerp(s.depth, flat, k) if s.eye == 'A' else lerp(flat * (0.30 + 0.60 * (s.depth - s.depth.min()) / np.ptp(s.depth)), flat, k)
-        if s.out is not None and t > s.out: dep = lerp(dep, s.depth, float(e_out(prog(t, s.out, s.out + 0.5), 2)))
-        # far shards also tumble a little until they arrive
-        q = s.px.copy(); off = (1 - k)
-        if s.out is not None and t > s.out: off = max(off, float(e_out(prog(t, s.out, s.out + 0.7), 2)))
+            pos, yaw, pit, roll, f, (cx, cy) = camera(max(t, s.at)); r, u, w = cam_axes(yaw, pit, roll); flat = RB * 0.98
+            if s.mode == 'flip':                                # word by word, each turns over like a slat
+                dep = np.full(n, flat); off = 0.0; lift = np.zeros(len(q)); my = (s.px[:, 1].min() + s.px[:, 1].max()) / 2
+                for i in range(n):
+                    a = (math.pi / 2) * (1 - float(e_back(e_out(prog(t, s.at - 0.10 + 0.075 * i, s.at + 0.26 + 0.075 * i), 1.5), 1.6))); m = s.id == i; d = s.px[m, 1] - my
+                    q[m, 1] = my + d * math.cos(a); lift[m] = d * math.sin(a)
+            else:                                               # the answer: thrown up by the blow; the camera's last drift lines it up
+                nd = (s.depth - s.depth.min()) / np.ptp(s.depth); dep = lerp(flat * (0.46 + 0.62 * nd), flat, float(e_inout(prog(t, s.at - 0.34, s.at - 0.02), 2)))
+                off = 1 - float(e_inout(prog(t, D + 0.05, s.at - 0.01), 1.7))
         if off > 1e-4:
-            for i in range(len(s.depth)):
-                m = s.id == i; a = 0.9 * off * s.rnd[i, 0]; c, sn = math.cos(a), math.sin(a); d = q[m] - s.cen[i]
+            for i in range(n):
+                m = s.id == i; a = (0.9 if s.eye == 'A' else 1.5) * off * s.rnd[i, 0]; c, sn = math.cos(a), math.sin(a); d = q[m] - s.cen[i]
                 q[m] = s.cen[i] + np.stack([d[:, 0] * c - d[:, 1] * sn, d[:, 0] * sn + d[:, 1] * c], 1) + 150 * off * off * s.rnd[i, 1:3]
         dd = dep[s.id][:, None]
-        return pos + dd * (w + ((q[:, :1] - cx) / f) * r - ((q[:, 1:] - cy) / f) * u)
+        if lift is not None: dd = dd * (1 + lift[:, None] / f)
+        X = pos + dd * (w + ((q[:, :1] - cx) / f) * r - ((q[:, 1:] - cy) / f) * u)
+        if s.eye == 'B' and s.mode != 'flip' and t < D + 0.95:
+            O = MID - np.array([0, 0, CH * 0.5]) + 0.06 * w
+            b = np.array([float(e_out(prog(t, D + 0.012 + 0.022 * i, D + 0.012 + 0.022 * i + 0.66), 2.7)) for i in range(n)])[s.id][:, None]
+            X = O + (X - O) * b + np.array([0, 0, 0.16]) * np.sin(np.pi * b) * (1 - b)
+        return X

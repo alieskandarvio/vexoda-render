@@ -1,3 +1,5 @@
-# 2026-12-28T18:05:03Z — see .github/workflows/blend.yml
-video eyeT2a eye 0 1.3 60 1080 40 5
-video eyeT2b eye 5.15 8.2 60 1080 40 15
+# 2026-12-28T19:09:13Z — see .github/workflows/blend.yml
+video drB eye 8.2 13.983333 60 360 10 5
+video drC eye 13.983333 20.383333 60 360 10 5
+video drD eye 20.383333 25.183333 60 360 10 5
+video drE eye 25.183333 33.0 60 360 10 5

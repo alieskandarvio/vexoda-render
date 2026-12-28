@@ -17,7 +17,7 @@ def grade(a, t, G):
     while min(b.shape[:2]) > 12 and len(lv) < 7: b = blur(down(b)); lv.append(b)
     g = lv[-1] * 0
     for q in reversed(lv): g = q + (up(g, *q.shape[:2]) if g.shape != q.shape else g)
-    a = a + up(g, h, w) / len(lv) * 0.16
+    if t < 30.48: a = a + up(g, h, w) / len(lv) * 0.16          # no glow on the name
     yy, xx = np.mgrid[0:h, 0:w].astype(np.float32); d2 = ((xx / w - .5) * 0.75) ** 2 + (yy / h - .5) ** 2; a = a * (1 - 0.42 * np.clip(d2 * 2.1, 0, 1))[..., None]
     s = shoulder(a * 1.0); s = np.where(s <= 0.0031308, s * 12.92, 1.055 * np.maximum(s, 1e-8) ** (1 / 2.4) - 0.055)
     rs = np.random.RandomState(int(round(t * 1000)) % 100003); s = s + rs.normal(0, 0.0065, (h, w, 1)).astype(np.float32) * (0.5 + 0.5 * (1 - s))

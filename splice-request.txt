@@ -1,0 +1,6 @@
+# frames of two runs, joined (see .github/workflows/blend-splice.yml)
+name eyeT3
+fps 60
+take 52354114417 eyeT2a 0-74
+take 52347033871 eyeT1 75-311
+take 52354114417 eyeT2b 312-491

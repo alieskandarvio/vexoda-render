@@ -24,7 +24,7 @@ def camD(t):
     return np.array([x, y, z]), 0.02 * math.sin(1.1 * c) * min(1, s), pit, roll, lerp(1500.0, 1290.0, k), (540, 905)
 G.camera = camD
 # ------------------------------------------------------------------ the sea: one skin, ribbons of black and white along the view
-NX, SUB, NY = 34, 3, 230; WX = 0.235; XS = (np.arange(NX * SUB + 1) / SUB - NX / 2) * WX; YS = -2.4 + 17.0 * (np.linspace(0, 1, NY) ** 1.75)
+NX, SUB, NY = 34, 5, 760; WX = 0.235; XS = (np.arange(NX * SUB + 1) / SUB - NX / 2) * WX; YS = -2.4 + 17.0 * (np.linspace(0, 1, NY) ** 1.4)
 XX, YY = np.meshgrid(XS, YS); fade = np.clip(np.exp(-np.maximum(YS - 2.2, 0) / 2.5), 0, 1); fade = np.where(YS > 11.5, 0, fade)
 def sea(t):
     z, dx = wave(XX, YY, t); return np.stack([XX + dx, YY, z], -1).reshape(-1, 3)

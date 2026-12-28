@@ -76,7 +76,8 @@ _F, _M = K.slab_faces(NL, 0, 1, 1); _M = [0 if m == 0 else 1 for _ in range(NL) 
 NB = 30; BWX = np.linspace(-3.6, 5.6, NB); _p = BWX[1] - BWX[0]
 BZ = np.arange(-3.4, 8.0, 0.6); _gx, _gz = (q.ravel() for q in np.meshgrid(BWX, BZ)); NW = len(_gx)
 _wc = W_(_gx, np.full(NW, -0.62), _gz + 0.3); wall_v = K.slabs(_wc, np.tile(UZ, (NW, 1)), np.tile(-SX, (NW, 1)), np.tile(NY, (NW, 1)), np.tile([0.3, _p / 2 - 0.007, 0.02], (NW, 1)), np.full(NW, 0.006)); wall_v[..., :] = wall_v
-WALLM = mat('wallm', (0.0075, 0.0075, 0.008), 0.24, 0.55, 0.07, fade=True); _zf = (wall_v.reshape(-1, 3) - M0) @ UZ
+# the wall is matt: a glossy one held a second, fainter chart behind the real one
+WALLM = mat('wallm', (0.011, 0.011, 0.0115), 0.95, 0.0, 0.1, spec=0.0, fade=True); _zf = (wall_v.reshape(-1, 3) - M0) @ UZ
 _F, _M = K.slab_faces(NW, 0, 0, 0); wall = Mesh('wall', wall_v, _F, [WALLM], _M, False, 1 - smooth5(prog(_zf, 1.7, 2.9)))
 runner = Mesh('runnerm', bar(np.zeros(3), np.ones(3), .01), BOX, [RUNM]); runner.see(diffuse=False, shadow=False)
 _mid = lambda t: W_(0.9975, 0.1, 1.2)
@@ -132,7 +133,7 @@ def pose(t):
         m.ob.hide_render = not W.on(t)
         if W.on(t): m.set(W.verts(a), W.verts(b))
     wall.ob.hide_render = t < GO + 0.30 or t > 13.93
-    k = fl(smooth5(prog(t, GO + 0.24, GO + 0.80))); kb_.data.energy = 430 * k; fb_.data.energy = 130 * k; rb_.data.energy = 150 * k; wl_.data.energy = 60 * k
+    k = fl(smooth5(prog(t, GO + 0.24, GO + 0.80))); kb_.data.energy = 430 * k; fb_.data.energy = 130 * k; rb_.data.energy = 150 * k; wl_.data.energy = 60 * k * (1 - fl(smooth5(prog(t, LEAVE - 0.02, 13.90))))
     for o_ in (key, top, sL, sR, spot, rim, boxL, boxR, head): o_.hide_render = t > GO + 0.26
     card.hide_render = t > GO + 0.26
     CANDLE.node_tree.nodes['Principled BSDF'].inputs['Emission Strength'].default_value = lerp(0.98, 0.20, k) + 0.5 * hit(t, ANS, .14) + 0.25 * hit(t, GO, .10)

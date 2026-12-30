@@ -59,9 +59,9 @@ export class Phone {
   async init(gl: THREE.WebGLRenderer) {
     // a dark studio with long softboxes: the reflections that run over the metal as it turns
     const env = new THREE.Scene(); env.background = new THREE.Color(0.012, 0.009, 0.008); const box = (c: [number, number, number], w: number, h: number, p: [number, number, number]) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: new THREE.Color(...c), side: THREE.DoubleSide })); m.position.set(...p); m.lookAt(0, 0, 0); env.add(m); };
-    box([9, 7.6, 6.2], 3, 9, [-7, 3, 4]); box([14, 4.6, 0.7], 1.6, 10, [7.5, 0, 1.5]); box([5, 4.4, 3.8], 9, 1.6, [0, 8, 1]); box([10, 2.4, 0.2], 9, 1.4, [0, -7, -4]); box([2.2, 2.4, 3.0], 2, 8, [-3, 0, -8]); box([7, 5.6, 4.2], 1.0, 7, [3.2, 2, 8]);
+    box([9, 7.6, 6.2], 3, 9, [-7, 3, 4]); box([9.5, 3.1, 0.48], 1.6, 10, [7.5, 0, 1.5]); box([5, 4.4, 3.8], 9, 1.6, [0, 8, 1]); box([10, 2.4, 0.2], 9, 1.4, [0, -7, -4]); box([2.2, 2.4, 3.0], 2, 8, [-3, 0, -8]); box([7, 5.6, 4.2], 1.0, 7, [3.2, 2, 8]);
     const pm = new THREE.PMREMGenerator(gl), tex = pm.fromScene(env, 0.02).texture; this.scene.environment = tex;
-    const metal = new THREE.MeshPhysicalMaterial({ color: new THREE.Color(0.95, 0.60, 0.26), metalness: 1, roughness: 0.2, envMapIntensity: 1.25 }), glass = new THREE.MeshPhysicalMaterial({ color: new THREE.Color(0.006, 0.005, 0.005), metalness: 0, roughness: 0.12, clearcoat: 1, clearcoatRoughness: 0.04, envMapIntensity: 0.9 }), matte = new THREE.MeshPhysicalMaterial({ color: new THREE.Color(0.62, 0.30, 0.085), metalness: 0.92, roughness: 0.36, clearcoat: 0.6, clearcoatRoughness: 0.2, envMapIntensity: 1.15 });
+    const metal = new THREE.MeshPhysicalMaterial({ color: new THREE.Color(0.95, 0.60, 0.26), metalness: 1, roughness: 0.2, envMapIntensity: 1.25 }), glass = new THREE.MeshPhysicalMaterial({ color: new THREE.Color(0.006, 0.005, 0.005), metalness: 0, roughness: 0.12, clearcoat: 1, clearcoatRoughness: 0.04, envMapIntensity: 0.9 }), matte = new THREE.MeshPhysicalMaterial({ color: new THREE.Color(0.150, 0.118, 0.094), metalness: 0.9, roughness: 0.40, clearcoat: 0.35, clearcoatRoughness: 0.25, envMapIntensity: 1.1 });
     const bev = 9, ext = new THREE.ExtrudeGeometry(rr(PW - bev * 2, PH - bev * 2, PR - bev), { depth: PT - bev * 2, bevelEnabled: true, bevelThickness: bev, bevelSize: bev, bevelSegments: 6, curveSegments: 24 }); ext.translate(0, 0, -(PT - bev * 2) / 2);
     const add = (m: THREE.Object3D, p: [number, number, number], ry = 0) => { m.position.set(...p); m.rotation.y = ry; this.body.add(m); return m; };
     add(new THREE.Mesh(ext, metal), [0, 0, 0]); add(new THREE.Mesh(new THREE.ShapeGeometry(rr(PW - 9, PH - 9, PR - 5), 24), glass), [0, 0, PT / 2 + 0.6]); add(new THREE.Mesh(new THREE.ShapeGeometry(rr(PW - 12, PH - 12, PR - 6), 24), matte), [0, 0, -PT / 2 - 0.6], Math.PI);
@@ -70,7 +70,7 @@ export class Phone {
     const lm = await markTex(150), lp = new Pic(lm, { depth: true }); (lp.mesh.material as THREE.ShaderMaterial).side = THREE.FrontSide; lp.u.uC!.value = new THREE.Vector4(1.5, 1.25, 0.95, 1); add(lp.mesh, [0, -20, -PT / 2 - 1.6], Math.PI); lp.mesh.renderOrder = 4;
     const bumpS = new THREE.ExtrudeGeometry(rr(176, 176, 46), { depth: 8, bevelEnabled: true, bevelThickness: 3, bevelSize: 3, bevelSegments: 3, curveSegments: 16 }); add(new THREE.Mesh(bumpS, matte), [116, 356, -PT / 2 - 0.6], Math.PI); // the camera island, seen from behind
     for (const [x, y] of [[76, 396], [156, 396], [76, 316]] as const) { const ringG = new THREE.CylinderGeometry(33, 33, 10, 40); ringG.rotateX(Math.PI / 2); add(new THREE.Mesh(ringG, metal), [x, y, -PT / 2 - 14]); const lens = new THREE.CylinderGeometry(26, 26, 4, 40); lens.rotateX(Math.PI / 2); add(new THREE.Mesh(lens, glass), [x, y, -PT / 2 - 20]); }
-    this.scene.add(this.body); const k = new THREE.DirectionalLight(new THREE.Color(1, 0.78, 0.52), 2.2); k.position.set(-600, 900, 1200); this.scene.add(k); const k2 = new THREE.DirectionalLight(new THREE.Color(1, 0.36, 0.06), 2.6); k2.position.set(900, -200, -300); this.scene.add(k2);
+    this.scene.add(this.body); const k = new THREE.DirectionalLight(new THREE.Color(1, 0.78, 0.52), 1.3); k.position.set(-600, 900, 1200); this.scene.add(k); const k2 = new THREE.DirectionalLight(new THREE.Color(1, 0.36, 0.06), 2.6); k2.position.set(900, -200, -300); this.scene.add(k2);
   }
   camera(b: number): CamState {
     const x = clamp((b - 30.95) / 1.0), e = ease.inOutCubic(x), zEnd = (D0 * SW) / W + PT / 2 + 1.4, k = b >= 29.5 ? Math.exp(-(b - 29.5) * 6) : 0, k3 = b >= 30 ? Math.exp(-(b - 30) * 6) : 0;
@@ -79,12 +79,16 @@ export class Phone {
   render(gl: THREE.WebGLRenderer, out: THREE.WebGLRenderTarget, b: number, t: number, dt: number) {
     const { cam, body } = this; cam.set((d) => this.camera(b + d / BEAT), dt);
     const on = ss(28.7, 29.0, b); if (on > 0) this.ecl.render(gl, this.screen, 1080, 2340, b, t, dt, lerp(0.45, 1, ss(29.3, 30, b)));
-    this.su.uOn!.value = on; const x = clamp((b - 28.38) / 1.14), p = 1 - Math.pow(1 - x, 3.4), q = 1 - p, dive = prog(b, 30.85, 31.7, ease.inOutCubic), set = b >= 29.5 ? Math.exp(-(b - 29.5) * 3.4) * Math.sin((b - 29.5) * 9) : 0;
-    body.position.set(420 * q * Math.sin(3 * q + 0.4), PY + 900 * q, -15000 * Math.pow(q, 1.5) + 700 * Math.sin(Math.PI * p) * q); const idle = keys(b, [[29.4, -0.40], [30.9, 0.16, ease.inOutSine], [31.7, 0, ease.inOutSine]]);
-    body.rotation.set((0.06 + 0.05 * set) * (1 - dive) - 8.4 * q, idle + 0.10 * set + 9.2 * q, (-0.035 + 0.03 * set) * (1 - dive) + 3.0 * q, 'XYZ');
+    this.su.uOn!.value = on; const dive = prog(b, 30.85, 31.7, ease.inOutCubic), set = b >= 29.5 ? Math.exp(-(b - 29.5) * 3.4) * Math.sin((b - 29.5) * 9) : 0;
+    // it comes out of the light back first (the mark catches the softboxes), turns round and stops dead on 29.5
+    const k3 = (p: [number, number][], e2 = ease.inOutSine) => keys(b, [p[0]!, [p[1]![0], p[1]![1], ease.outQuart], [p[2]![0], p[2]![1], e2], [p[3]![0], p[3]![1], (u: number) => ease.outBack(u, 0.9)]]);
+    body.position.set(k3([[28.38, 620], [28.66, 90], [29.02, -50], [29.5, 0]]), PY + k3([[28.38, 900], [28.66, 120], [29.02, 30], [29.5, 0]]), k3([[28.38, -16000], [28.66, -1500], [29.02, -330], [29.5, 0]], (u) => u));
+    const idle = keys(b, [[29.5, -0.40], [30.9, 0.16, ease.inOutSine], [31.7, 0, ease.inOutSine]]), PI = Math.PI;
+    const ry = b < 29.5 ? k3([[28.38, -PI - 2.6], [28.66, -PI - 0.50], [29.02, -PI + 0.42], [29.5, -0.40]]) : idle;
+    body.rotation.set(k3([[28.38, -3.4], [28.66, -0.42], [29.02, 0.30], [29.5, 0.06]]) * (1 - dive) + 0.05 * set, ry + 0.10 * set, k3([[28.38, 2.4], [28.66, 0.62], [29.02, 0.30], [29.5, -0.035]]) * (1 - dive) + 0.03 * set, 'XYZ');
     this.sparks.set(t, cam.v0, cam.v1, cam.focal); this.sparks.mesh.visible = b > 29.5 && b < 32;
     const wu = this.warp.u, wg = 1 - ss(28.9, 29.7, b); this.warp.mesh.visible = wg > 0; wu.uDist!.value = 0.9 * (1 - Math.exp(-(b - 28.4) * 1.7)); wu.uLz!.value = 900 * Math.exp(-(b - 28.4) * 2.6) + 6; wu.uGain!.value = wg;
-    const fl = Math.exp(-Math.max(b - 28.38, 0) * 19); this.flash.set(0, 0, 2600, fl > 0.004 ? [11 * fl, 4.0 * fl, 0.6 * fl] : null, { z: 200, k: 9 }); this.rim.set(0, PY, 1150, [0.50 * ss(28.8, 29.8, b), 0.115 * ss(28.8, 29.8, b), 0.007], { z: -500, k: 3.2 });
+    const fl = Math.exp(-Math.max(b - 28.40, 0) * 17); this.flash.set(0, 0, 2300, fl > 0.004 ? [13 * fl, 4.4 * fl, 0.7 * fl] : null, { z: 200, k: lerp(0.8, 7, Math.exp(-Math.max(b - 28.40, 0) * 40)) }); this.rim.set(0, PY, 1150, [0.50 * ss(28.8, 29.8, b), 0.115 * ss(28.8, 29.8, b), 0.007], { z: -500, k: 3.2 });
     this.word.mesh.visible = b > 29.55 && b < 31.9; if (this.word.mesh.visible) this.word.set((lag) => { const u = b - lag / BEAT; if (u < 29.55) return null; const e = 1 - Math.pow(1 - clamp((u - 29.55) / 0.62), 3.4); return { x: 0, y: lerp(330, 612, e), z: lerp(-500, 0, e), s: lerp(0.55, 1, e), rx: 1.25 * (1 - e) }; }, 0.024);
     clearRT(gl, out, [0.0022, 0.0013, 0.0011]); const ac = gl.autoClear; gl.autoClear = false; gl.setRenderTarget(out); gl.render(this.back, cam.cam); gl.clearDepth(); gl.render(this.scene, cam.cam); gl.render(this.fx, cam.cam); gl.autoClear = ac;
   }

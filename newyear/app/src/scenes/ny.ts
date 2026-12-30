@@ -2,7 +2,7 @@
 // the music comes in on beat 4, its drop is beat 36 (17.0 s) = zero.
 import type * as THREE from 'three';
 import { Scene, type Frame, type PostOverrides } from '../engine/scene';
-import { clamp, smoothstep as ss } from '../engine/util';
+import { smoothstep as ss } from '../engine/util';
 import { BEAT } from './_kit';
 import { Intro } from './_a';
 import { Ask } from './_b';
@@ -26,6 +26,6 @@ export default class NewYear extends Scene {
     else if (b < 36) this.e.render(gl, out, 1080, 1920, b, t, dt);
     else this.f.render(gl, out, b, t, dt);
     const dive = Math.max(ss(5.6, 6.2, b) * (1 - ss(6.5, 7.0, b)), b < 28.42 ? ss(27.7, 28.4, b) : 0, ss(31.3, 31.9, b) * (1 - ss(31.95, 32.2, b)) * 0.7), flash = b >= 36 ? 1.0 * Math.exp(-(b - 36) * 26) : 0;
-    return { exposure: 1, bloom: 0.42, bloomThreshold: 1.05, bloomKnee: 0.5, bloomRadius: 0.8, halation: 0, ca: 0.55 + 1.6 * dive, grain: 0.022, vignette: 0.3, punch: 0, zblur: 0.55 * dive, flash, fade: Math.max(1 - clamp((b + 0.02) / 0.05), ss(51.2, 51.95, b)) };
+    return { exposure: 1, bloom: 0.42, bloomThreshold: 1.05, bloomKnee: 0.5, bloomRadius: 0.8, halation: 0, ca: 0.55 + 1.6 * dive, grain: 0.022, vignette: 0.3, punch: 0, zblur: 0.55 * dive, flash, fade: ss(51.2, 51.95, b) };
   }
 }

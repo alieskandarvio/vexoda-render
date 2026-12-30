@@ -1,22 +1,22 @@
 # <dir> <from> <to> [scale] [samples]
-# New Year film (24.55 s @60): first moving draft (still cards)
-newyear 0 1.2333 1 3
-newyear 1.2333 2.45 1 3
-newyear 2.45 3.6833 1 3
-newyear 3.6833 4.9167 1 3
-newyear 4.9167 6.1333 1 3
-newyear 6.1333 7.3667 1 3
-newyear 7.3667 8.6 1 3
-newyear 8.6 9.8167 1 3
-newyear 9.8167 11.05 1 3
-newyear 11.05 12.2667 1 3
-newyear 12.2667 13.5 1 3
-newyear 13.5 14.7333 1 3
-newyear 14.7333 15.95 1 3
-newyear 15.95 17.1833 1 3
-newyear 17.1833 18.4167 1 3
-newyear 18.4167 19.6333 1 3
-newyear 19.6333 20.8667 1 3
-newyear 20.8667 22.1 1 3
-newyear 22.1 23.3167 1 3
-newyear 23.3167 24.55 1 3
+# New Year film (24.55 s @60): second draft: card sequences, layered 2027, sunrise ending
+newyear 0 1.9667 1 5
+newyear 1.9667 3.5833 1 5
+newyear 3.5833 5.3333 1 5
+newyear 5.3333 6.7167 1 5
+newyear 6.7167 8.5167 1 5
+newyear 8.5167 9.8167 1 5
+newyear 9.8167 12 1 5
+newyear 12 12.9667 1 5
+newyear 12.9667 13.6833 1 5
+newyear 13.6833 14.2167 1 5
+newyear 14.2167 14.7667 1 5
+newyear 14.7667 15.2833 1 5
+newyear 15.2833 15.8167 1 5
+newyear 15.8167 16.85 1 5
+newyear 16.85 17.9 1 5
+newyear 17.9 18.9833 1 5
+newyear 18.9833 20.2167 1 5
+newyear 20.2167 21.6167 1 5
+newyear 21.6167 22.9167 1 5
+newyear 22.9167 24.55 1 5

@@ -61,7 +61,7 @@ export class Wall {
         float line = smoothstep(-.062 - w, -.062 + w * .2, d); c = mix(c, mix(vec3(.055, .045, .04) * (.4 + vD.x), vec3(3.2, 1.02, .10), clamp(vD.y, 0., 1.)) * (vD.y > 1. ? vD.y : 1.), line); fragColor = vec4(c * a, a); }`;
     const group = (list: Slot[], tex: THREE.IUniform) => { if (!list.length) return; const g = new THREE.PlaneGeometry(CW, CH), a = new THREE.InstancedBufferAttribute(new Float32Array(list.length * 4), 4); g.setAttribute('iD', a); const mesh = new THREE.InstancedMesh(g, mat(VS, FS, { map: tex }, { depth: true, write: true }), list.length); mesh.frustumCulled = false; mesh.renderOrder = 2; this.scene.add(mesh); this.groups.push({ mesh, a, list }); };
     for (const k of KINDS) { const foc = this.slots.filter((s) => s.k === k && s.f >= 0 && k !== 'fire' && this.clips[k]); group(this.slots.filter((s) => s.k === k && !foc.includes(s)), U(still[k])); if (foc.length) { this.maps[k] = U(still[k]); group(foc, this.maps[k]!); } }
-    const T = 'كلَّ شيء.', fam = 'CairoV@1000', z = 126; this.word = new Pic(art(measure(T, fam, z) + 60, 330, (c) => { c.font = font(fam, z); c.direction = 'rtl'; c.textAlign = 'center'; c.fillStyle = '#FFF3E2'; c.fillText(T, (measure(T, fam, z) + 60) / 2, 205); }, 2)); this.over.add(this.word.mesh);
+    const T = 'كلَّ شيء.', fam = 'CairoV@1000', z = 108; this.word = new Pic(art(measure(T, fam, z) + 60, 330, (c) => { c.font = font(fam, z); c.direction = 'rtl'; c.textAlign = 'center'; c.fillStyle = '#FFF3E2'; c.fillText(T, (measure(T, fam, z) + 60) / 2, 205); }, 2)); this.over.add(this.word.mesh);
   }
   private seqT(i: number, b: number) { return clamp((b - (LAND[i]! - 0.45)) * BEAT, 0, 1.58); }
   async prepare(b0: number, b1: number) {

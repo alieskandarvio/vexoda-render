@@ -69,11 +69,12 @@ export class Intro {
     this.fly.mesh.visible = b < 4.4; this.burst.mesh.visible = b >= CLOSED && b < 5.6; this.lock.mesh.visible = b >= 4 && b < 6.2;
     const fl = 0.8 + 0.4 * hash(Math.floor(t * 50), 3), on = b < CLOSED + 0.25 ? 1 - ss(CLOSED, CLOSED + 0.25, b) : 0;
     this.head.set(hp[0], hp[1], 88 * fl, on > 0 ? [5.2 * on * fl, 3.0 * on * fl, 1.05 * on * fl] : null, { z: hp[2], k: 0.75, ray: 0.7 });
+    const deep = 30 * ss(4.7, 5.5, b); // on the way in, the digits stretch back into the dark
     for (const g of this.d) {
       const end = 4.0, pose = (lag: number) => {
         const q = b - lag / BEAT; if (q < g.at) return null; const x = clamp((q - g.at) / (end - g.at)), e = 1 - Math.pow(1 - x, 3.6), s = lerp(0.10, 1, 1 - Math.pow(1 - x, 2.6)) * (1 + 0.05 * Math.sin(Math.PI * clamp(x * 1.0)) );
         const w = Math.sin(Math.PI * e) * 110; const dx = g.x - C0.x, dy = g.y - C0.y, l = Math.hypot(dx, dy);
-        return { x: lerp(C0.x, g.x, e) - (dy / l) * w, y: lerp(C0.y, g.y, e) + (dx / l) * w, s, rz: g.turn * (1 - e) };
+        return { x: lerp(C0.x, g.x, e) - (dy / l) * w, y: lerp(C0.y, g.y, e) + (dx / l) * w, z: -(lag / 0.021) * deep, s, rz: g.turn * (1 - e) };
       };
       g.t.mesh.visible = b >= g.at && near; if (!g.t.mesh.visible) continue;
       g.t.set(pose, 0.021); const w = 0.5 + 0.8 * lit + 0.9 * hit; g.t.light(C0.x, C0.y, [0.9 * w, 0.22 * w, 0.012 * w], 430, 0.80 + 0.22 * hit);

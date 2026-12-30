@@ -1,6 +1,7 @@
 # Puts one video together out of frames from several blend runs, as splice-request.txt says:
 #   name <out>            → <out>.mp4, <out>-p.mp4 (25 Mbit/s) and <out>-s.mp4 (small) on the «previews» release
 #   size <kbit/s>         of the small one
+#   make <copy> ...       which copies besides <out>.mp4: p, s (these two when the line is missing), soc (18 Mbit/s, for the social apps), 4k (scaled to 2160 wide)
 #   fps <n>
 #   take <run id> <set name> <first frame>-<last frame>       (one line per stretch; every frame exactly once)
 name: blend-splice
@@ -21,7 +22,7 @@ defaults:
 jobs:
   splice:
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
         with:
@@ -44,9 +45,11 @@ jobs:
           k = sorted(int(x[:5]) for x in os.listdir('f')); assert k == list(range(k[0], k[-1] + 1)), 'a gap between the stretches'; print('frames', k[0], '-', k[-1], len(k))
           PY
           bash ci/ffmpeg.sh; S=$((10#$(ls f | head -1 | cut -c1-5))); C="-colorspace bt709 -color_primaries bt709 -color_trc bt709"; L="-framerate $R -start_number $S -i f/%05d.png"; V="scale=out_color_matrix=bt709:out_range=tv,format=yuv420p"
-          ffmpeg -v error -y $L -vf "$V" $C -c:v libx264 -preset slow -crf 12 -movflags +faststart $N.mp4
-          for p in 1 2; do ffmpeg -v error -y $L -vf "$V" -c:v libx264 -preset slow -profile:v high -b:v 25000k -maxrate 40000k -bufsize 50000k -pass $p $C -an $([ $p = 1 ] && echo "-f null /dev/null" || echo "-movflags +faststart $N-p.mp4"); done
+          M=" $(awk '$1=="make"{$1="";print}' splice-request.txt) "; [ -n "${M// /}" ] || M=" p s "; has() { [[ "$M" == *" $1 "* ]]; }; up() { ffprobe -v error -count_packets -show_entries stream=width,height,nb_read_packets:format=duration,size -of compact $1; gh release upload previews $1 --clobber -R "$GITHUB_REPOSITORY"; }
+          ffmpeg -v error -y $L -vf "$V" $C -c:v libx264 -preset slow -crf 12 -movflags +faststart $N.mp4; up $N.mp4
+          if has soc; then for p in 1 2; do ffmpeg -v error -y $L -vf "$V" -c:v libx264 -preset slow -profile:v high -b:v 18000k -maxrate 23400k -bufsize 36000k -pass $p -passlogfile o $C -an $([ $p = 1 ] && echo "-f null /dev/null" || echo "-movflags +faststart $N-soc.mp4"); done; up $N-soc.mp4; fi
+          if has 4k; then ffmpeg -v error -y $L -vf "scale=2160:3840:flags=lanczos+accurate_rnd+full_chroma_int:out_color_matrix=bt709:out_range=tv,format=yuv420p" -c:v libx264 -preset medium -profile:v high -crf 16 -maxrate 90000k -bufsize 120000k $C -an -movflags +faststart $N-4k.mp4; up $N-4k.mp4; fi
+          if has p; then for p in 1 2; do ffmpeg -v error -y $L -vf "$V" -c:v libx264 -preset slow -profile:v high -b:v 25000k -maxrate 40000k -bufsize 50000k -pass $p $C -an $([ $p = 1 ] && echo "-f null /dev/null" || echo "-movflags +faststart $N-p.mp4"); done; up $N-p.mp4; fi
           # -s: the size a phone chat takes (`size <kbit/s>` in the request); the dark parts get their share of the bits
           B=$(awk '$1=="size"{print $2}' splice-request.txt); B=${B:-6600}
-          for p in 1 2; do ffmpeg -v error -y $L -vf "$V" -c:v libx264 -preset veryslow -profile:v high -b:v ${B}k -maxrate $((B*5/2))k -bufsize $((B*4))k -x264-params aq-mode=3 -pass $p -passlogfile s $C -an $([ $p = 1 ] && echo "-f null /dev/null" || echo "-movflags +faststart $N-s.mp4"); done
-          for q in $N.mp4 $N-p.mp4 $N-s.mp4; do ffprobe -v error -count_frames -show_entries stream=width,height,nb_read_frames:format=duration,size -of compact $q; gh release upload previews $q --clobber -R "$GITHUB_REPOSITORY"; done
+          if has s; then for p in 1 2; do ffmpeg -v error -y $L -vf "$V" -c:v libx264 -preset veryslow -profile:v high -b:v ${B}k -maxrate $((B*5/2))k -bufsize $((B*4))k -x264-params aq-mode=3 -pass $p -passlogfile s $C -an $([ $p = 1 ] && echo "-f null /dev/null" || echo "-movflags +faststart $N-s.mp4"); done; up $N-s.mp4; fi

@@ -1,0 +1,40 @@
+# Platform copies of one finished (silent) film that is already on the «previews» release, as encode-request.txt says:
+#   src <asset>           the near-lossless film
+#   name <out>            → <out>-4k.mp4 (scaled to 2160 wide, for YouTube) and <out>-soc.mp4 (1080 wide, for the others)
+#   social <kbit/s>       of the second one
+name: blend-encode
+
+on:
+  push:
+    branches: [main]
+    paths: ['encode-request.txt']
+
+permissions:
+  contents: write
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  encode:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            /ci/
+            /encode-request.txt
+          sparse-checkout-cone-mode: false
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eo pipefail
+          A=$(awk '$1=="src"{print $2}' encode-request.txt); N=$(awk '$1=="name"{print $2}' encode-request.txt); B=$(awk '$1=="social"{print $2}' encode-request.txt); B=${B:-18000}
+          bash ci/ffmpeg.sh; gh release download previews -R "$GITHUB_REPOSITORY" -p "$A"; C="-colorspace bt709 -color_primaries bt709 -color_trc bt709 -pix_fmt yuv420p"
+          for p in 1 2; do ffmpeg -v error -y -i "$A" -c:v libx264 -preset slow -profile:v high -b:v ${B}k -maxrate $((B*13/10))k -bufsize $((B*2))k -pass $p $C -an $([ $p = 1 ] && echo "-f null /dev/null" || echo "-movflags +faststart $N-soc.mp4"); done
+          gh release upload previews $N-soc.mp4 --clobber -R "$GITHUB_REPOSITORY"
+          ffmpeg -v error -y -i "$A" -vf "scale=2160:3840:flags=lanczos+accurate_rnd+full_chroma_int" -c:v libx264 -preset medium -profile:v high -crf 16 -maxrate 90000k -bufsize 120000k $C -an -movflags +faststart $N-4k.mp4
+          gh release upload previews $N-4k.mp4 --clobber -R "$GITHUB_REPOSITORY"
+          for q in $N-soc.mp4 $N-4k.mp4; do ffprobe -v error -count_packets -show_entries stream=width,height,nb_read_packets:format=duration,size -of compact $q; done

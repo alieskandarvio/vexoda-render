@@ -1,22 +1,22 @@
 # <dir> <from> <to> [scale] [samples]
-# «الرافعة» English edition (31.4 s): same plates, English text + the English app capture; 4K, 6 samples
-lever31-en 0 1.6 2 6
-lever31-en 1.6 3.2 2 6
-lever31-en 3.2 4.8 2 6
-lever31-en 4.8 6.4 2 6
-lever31-en 6.4 8 2 6
-lever31-en 8 9.6 2 6
-lever31-en 9.6 11.2 2 6
-lever31-en 11.2 12.8 2 6
-lever31-en 12.8 14.4 2 6
-lever31-en 14.4 16 2 6
-lever31-en 16 17.6 2 6
-lever31-en 17.6 19.2 2 6
-lever31-en 19.2 20.8 2 6
-lever31-en 20.8 22.4 2 6
-lever31-en 22.4 24 2 6
-lever31-en 24 25.6 2 6
-lever31-en 25.6 27.2 2 6
-lever31-en 27.2 28.8 2 6
-lever31-en 28.8 30.4 2 6
-lever31-en 30.4 31.4 2 6
+# New Year film (24.55 s @60): first moving draft (still cards)
+newyear 0 1.2333 1 3
+newyear 1.2333 2.45 1 3
+newyear 2.45 3.6833 1 3
+newyear 3.6833 4.9167 1 3
+newyear 4.9167 6.1333 1 3
+newyear 6.1333 7.3667 1 3
+newyear 7.3667 8.6 1 3
+newyear 8.6 9.8167 1 3
+newyear 9.8167 11.05 1 3
+newyear 11.05 12.2667 1 3
+newyear 12.2667 13.5 1 3
+newyear 13.5 14.7333 1 3
+newyear 14.7333 15.95 1 3
+newyear 15.95 17.1833 1 3
+newyear 17.1833 18.4167 1 3
+newyear 18.4167 19.6333 1 3
+newyear 19.6333 20.8667 1 3
+newyear 20.8667 22.1 1 3
+newyear 22.1 23.3167 1 3
+newyear 23.3167 24.55 1 3

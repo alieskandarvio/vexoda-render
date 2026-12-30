@@ -1,7 +1,6 @@
 # <card> <width> <spp> <fps> <jobs>   (see .github/workflows/nycards.yml)
-glass 768 40 30 6
-watch 768 32 30 4
-lion 768 32 30 4
-horse 768 32 30 4
-bull 768 40 1 1
-compass 768 40 1 1
+# double size, for the 4K master (the 768 px sequences are kept on the server)
+watch 1536 24 30 6
+lion 1536 24 30 6
+horse 1536 24 30 6
+glass 1536 28 30 8

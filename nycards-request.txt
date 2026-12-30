@@ -1,7 +1,7 @@
 # <card> <width> <spp> <fps> <jobs>   (see .github/workflows/nycards.yml)
-watch 840 80 60 5
-glass 840 96 60 6
-lion 840 72 60 5
-horse 840 72 60 5
-bull 840 64 5 1
-compass 840 64 5 1
+glass 768 40 30 6
+watch 768 32 30 4
+lion 768 32 30 4
+horse 768 32 30 4
+bull 768 40 1 1
+compass 768 40 1 1

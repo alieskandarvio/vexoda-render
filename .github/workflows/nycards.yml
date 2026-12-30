@@ -65,9 +65,10 @@ jobs:
           ASSETS_KEY: ${{ secrets.ASSETS_KEY }}
         run: |
           mkdir -p k f && cat assets/nycards.tgz.enc.part-* | openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -pass env:ASSETS_KEY | tar -C k -xzf -
-          ~/bl/blender -b --factory-startup -P k/cards/cards.py -- ${{ matrix.p.c }} ${{ matrix.p.w }} ${{ matrix.p.spp }} ${{ matrix.p.fps }} ${{ matrix.p.f }} "$PWD/f" 2>&1 | grep -E '^done|Error|error|Traceback|line |Killed'
+          ~/bl/blender -b --factory-startup -P k/cards/cards.py -- ${{ matrix.p.c }} ${{ matrix.p.w }} ${{ matrix.p.spp }} ${{ matrix.p.fps }} ${{ matrix.p.f }} "$PWD/f" 2>&1 | grep -E '^done|Error|error|Traceback|line |Killed' | while read l; do echo "$(date +%T) $l"; done
           ls f | wc -l
       - uses: actions/upload-artifact@v4
+        if: always()
         with:
           name: ${{ matrix.p.c }}-${{ matrix.p.fps }}-${{ matrix.p.i }}
           path: f

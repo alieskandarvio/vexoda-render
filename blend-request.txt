@@ -1,2 +1,6 @@
-# 2026-12-28T19:30:28Z — see .github/workflows/blend.yml
-video fE eye 25.183333 33.0 60 1080 40 16
+# 2026-12-30T10:09:08Z — see .github/workflows/blend.yml
+video nA eye-en 0 8.2 60 1080 40 20
+video nB eye-en 8.2 13.983333 60 1080 40 14
+video nC eye-en 13.983333 20.383333 60 1080 40 14
+video nD eye-en 20.383333 25.183333 60 1080 40 12
+video nE eye-en 25.183333 33.0 60 1080 40 16

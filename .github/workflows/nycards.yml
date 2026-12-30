@@ -1,0 +1,100 @@
+# The path-traced cards of the New Year film (Cycles, CPU): one job set per line of nycards-request.txt —
+#   <card> <width> <spp> <fps> <jobs>   → nycard-<card>-<fps>.tgz (JPG frames) on the «previews» release
+name: nycards
+
+on:
+  push:
+    branches: [main]
+    paths: ['nycards-request.txt']
+
+permissions:
+  contents: write
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      parts: ${{ steps.p.outputs.parts }}
+      sets: ${{ steps.p.outputs.sets }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: nycards-request.txt
+          sparse-checkout-cone-mode: false
+      - id: p
+        run: |
+          python3 - <<'PY' >> "$GITHUB_OUTPUT"
+          import json
+          parts, sets = [], []
+          for l in open('nycards-request.txt'):
+              f = l.split()
+              if not f or f[0].startswith('#'): continue
+              c, w, spp, fps, n = f[0], f[1], f[2], int(f[3]), int(f[4]); N = round(1.6 * fps)
+              sets.append({'c': c, 'fps': fps})
+              for i in range(n): parts.append({'c': c, 'w': w, 'spp': spp, 'fps': fps, 'i': i, 'f': ','.join(str(x) for x in range(i, N, n))})
+          print('parts=' + json.dumps(parts)); print('sets=' + json.dumps(sets))
+          PY
+
+  render:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    name: ${{ matrix.p.c }} ${{ matrix.p.i }}
+    strategy:
+      fail-fast: false
+      max-parallel: 20
+      matrix:
+        p: ${{ fromJSON(needs.plan.outputs.parts) }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            /assets/nycards.tgz.enc.*
+          sparse-checkout-cone-mode: false
+      - uses: actions/cache/restore@v4
+        with:
+          path: ~/bl
+          key: blender-4.5.18-v1
+          fail-on-cache-miss: true
+      - name: render
+        env:
+          ASSETS_KEY: ${{ secrets.ASSETS_KEY }}
+        run: |
+          mkdir -p k f && cat assets/nycards.tgz.enc.part-* | openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -pass env:ASSETS_KEY | tar -C k -xzf -
+          ~/bl/blender -b --factory-startup -P k/cards/cards.py -- ${{ matrix.p.c }} ${{ matrix.p.w }} ${{ matrix.p.spp }} ${{ matrix.p.fps }} ${{ matrix.p.f }} "$PWD/f" 2>&1 | grep -E '^done|Error|error|Traceback|line |Killed'
+          ls f | wc -l
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.p.c }}-${{ matrix.p.fps }}-${{ matrix.p.i }}
+          path: f
+          retention-days: 3
+          compression-level: 0
+          if-no-files-found: ignore
+
+  join:
+    needs: [plan, render]
+    runs-on: ubuntu-latest
+    name: join ${{ matrix.s.c }}
+    strategy:
+      fail-fast: false
+      matrix:
+        s: ${{ fromJSON(needs.plan.outputs.sets) }}
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: ${{ matrix.s.c }}-${{ matrix.s.fps }}-*
+          merge-multiple: true
+          path: f
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          ls f | wc -l; python3 -m pip -q install pillow; mkdir -p o; python3 - <<'PY'
+          import glob, os
+          from PIL import Image
+          for p in glob.glob('f/*.png'): Image.open(p).convert('RGB').save('o/' + os.path.basename(p)[:-4] + '.jpg', quality=94, subsampling=0)
+          PY
+          tar -czf nycard-${{ matrix.s.c }}-${{ matrix.s.fps }}.tgz -C o . && gh release upload previews nycard-${{ matrix.s.c }}-${{ matrix.s.fps }}.tgz --clobber -R "$GITHUB_REPOSITORY"

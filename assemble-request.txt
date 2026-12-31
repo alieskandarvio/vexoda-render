@@ -1,3 +1,3 @@
 # <dir> <scale> <duration> <name>
-# «Leverage» English edition (31.4 s)
-lever31-en 2 31.4 VEXODA-Lever-EN
+# «ماذا تريد من 2027؟», the New Year film (24.55 s)
+newyear 2 24.55 VEXODA-2027

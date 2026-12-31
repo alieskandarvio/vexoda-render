@@ -49,7 +49,7 @@ export class Wall {
     const wt = await load('cards/shaghaf.png', false), wa = wt.image.width / wt.image.height; let wh = 1.42, ww = wh * wa; if (ww > 2.62) { wh *= 2.62 / ww; ww = 2.62; }
     this.fire = new FSPass(/* glsl */ `${FIRE} uniform sampler2D a, b, w; uniform float k, uOn; uniform vec4 uW;
       void main() { vec2 p = vUv; float pool = exp(-pow(length((p - vec2(.5, .52)) * vec2(1., 1.15)) / .50, 2.)); vec3 c = mix(vec3(.010, .0015, .010), vec3(.30, .022, .155), pool);
-        c *= mix(1., .34, smoothstep(.150, .146, p.y)); vec2 q = vec2((p.x - .5) * .92 + .5, p.y * .92 + .16); float l = luma(mix(texture(a, q).rgb, texture(b, q).rgb, k));
+        c *= mix(1., .34, smoothstep(.215, .085, p.y)); vec2 q = vec2((p.x - .5) * .92 + .5, p.y * .92 + .16); float l = luma(mix(texture(a, q).rgb, texture(b, q).rgb, k));
         float m = smoothstep(.74, .30, p.y) * smoothstep(.0, .10, p.x) * smoothstep(1., .90, p.x) * smoothstep(.0, .07, p.y); l = pow(l, .85) * 1.22; vec3 f = fire(l) * m;
         c += f * .25; vec2 u = (p - uW.xy) / uW.zw + .5; float A = all(greaterThan(u, vec2(0.))) && all(lessThan(u, vec2(1.))) ? texture(w, u).a : 0.; c = mix(c, vec3(.92, .815, .70), A);
         float o = smoothstep(.22, .62, l) * smoothstep(.66, .50, p.y) * m; c = c * (1. - o) + f * mix(.75, 1., o) * (1. - A * (1. - o)); fragColor = vec4(c, 1.); }`,

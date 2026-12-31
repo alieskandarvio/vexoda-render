@@ -1,4 +1,42 @@
 # <dir> <from> <to> [scale] [samples]
-# New Year film (24.55 s @60): no rocket trail behind the logo
-newyear 21.6167 22.9167 1 5
-newyear 22.9167 24.55 1 5
+# New Year film (24.55 s @60): the 4K master (double-size cards, 8 sub-frames)
+newyear 0 0.9667 2 8
+newyear 0.9667 1.9167 2 8
+newyear 1.9167 2.7167 2 8
+newyear 2.7167 3.5 2 8
+newyear 3.5 4.7 2 8
+newyear 4.7 5.5167 2 8
+newyear 5.5167 5.8833 2 8
+newyear 5.8833 6.25 2 8
+newyear 6.25 6.6333 2 8
+newyear 6.6333 7.3333 2 8
+newyear 7.3333 8.2 2 8
+newyear 8.2 9.2167 2 8
+newyear 9.2167 10.15 2 8
+newyear 10.15 10.8333 2 8
+newyear 10.8333 11.5333 2 8
+newyear 11.5333 12.1167 2 8
+newyear 12.1167 12.5167 2 8
+newyear 12.5167 12.9 2 8
+newyear 12.9 13.3 2 8
+newyear 13.3 13.6833 2 8
+newyear 13.6833 14.2333 2 8
+newyear 14.2333 14.5 2 8
+newyear 14.5 14.7667 2 8
+newyear 14.7667 15.1333 2 8
+newyear 15.1333 15.5333 2 8
+newyear 15.5333 16.05 2 8
+newyear 16.05 16.7833 2 8
+newyear 16.7833 17.3833 2 8
+newyear 17.3833 17.95 2 8
+newyear 17.95 18.3833 2 8
+newyear 18.3833 18.8167 2 8
+newyear 18.8167 19.35 2 8
+newyear 19.35 19.95 2 8
+newyear 19.95 20.5667 2 8
+newyear 20.5667 21.2167 2 8
+newyear 21.2167 21.8167 2 8
+newyear 21.8167 22.3333 2 8
+newyear 22.3333 22.8333 2 8
+newyear 22.8333 23.65 2 8
+newyear 23.65 24.55 2 8
